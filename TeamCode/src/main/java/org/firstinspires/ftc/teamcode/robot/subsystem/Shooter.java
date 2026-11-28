@@ -138,7 +138,7 @@ public class Shooter {
     }
     public void spinToRpm(double targetRPM) {
         double currRPM = getRPM();
-        this.targetRPM = targetRPM;
+        this.targetRPM = targetRPM+offset;
         // PID feedback
         double pidPower = pidfController.calculate(currRPM, targetRPM);
 

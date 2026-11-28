@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.subsystem.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
@@ -58,7 +59,11 @@ public class Robot {
         driver = gamepad1;
         operator = gamepad2;
         this.follower = follower;
-        this.follower.setPose(new Pose(72,72,0));
+        if(PoseStorage.mypose!=null){
+            this.follower.setPose(PoseStorage.mypose);
+        }else{
+            this.follower.setPose(new Pose(72,72,0));
+        }
 //        colorSensor = new ColorSensor(hardwareMap);
         shooter = new Shooter(hardwareMap, follower, red);
         intake = new Intake(hardwareMap, driver, operator);
@@ -112,17 +117,17 @@ public class Robot {
                 .setPriority(50)
                 .requiring(intake, shooter);
 
-        shooterStuff = race(
+        shooterStuff = deadline(
                 sequential(
                         prepshootingtime.until(() ->
                                 shooter.isRPMGood()||
-                                        operator.right_trigger <= 0.5
+                                        operator.left_trigger <= 0.5
                         ),
 
                         conditional(
-                                () -> operator.right_trigger > 0.5,
+                                () -> operator.left_trigger > 0.5,
 
-                                shoot.until(() -> operator.right_trigger <= 0.5),
+                                shoot.until(() -> operator.left_trigger <= 0.5),
 
                                 instant(() -> {
                                     intake.stop();
@@ -131,7 +136,7 @@ public class Robot {
                         )
                 ),
 
-                turret.aimCommand().until(() -> operator.right_trigger <= 0.5).unless(()-> turretOff)
+                turret.aimCommand().until(() -> operator.left_trigger <= 0.5).unless(()-> turretOff)
         );
     }
 
@@ -164,7 +169,7 @@ public class Robot {
 
         }
 
-        if (operator.right_trigger>0.5&&!shooterStuff.isScheduled()) {
+        if (operator.left_trigger>0.5&&!shooterStuff.isScheduled()) {
             shooterStuff.schedule();
         }
     }

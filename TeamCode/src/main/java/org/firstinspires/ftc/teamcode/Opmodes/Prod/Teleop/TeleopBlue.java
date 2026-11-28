@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Teleop;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -19,9 +20,9 @@ public class TeleopBlue extends LinearOpMode {
                 follower,
                 gamepad1,
                 gamepad2,
-                true
+                false
         );
-
+            Scheduler.reset();
         waitForStart();
 
         while (opModeIsActive()) {
