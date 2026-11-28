@@ -51,15 +51,12 @@ public class Shooter {
         }
 
         lut = new InterpLUT();
-        lut.add(0, 3300);
+        lut.add(0, 3200);
 
-        lut.add(31, 3300);
-        lut.add(33, 3400);
-        lut.add(35, 3600);
-        lut.add(37,3700);
-        lut.add(40,4000);
-        lut.add(42,4200);
-        lut.add(10000000,4200);
+        lut.add(36, 3200);
+        lut.add(48, 3300);
+        lut.add(52, 3330);
+        lut.add(10000000,3400);
 
         //yo where tf did you pull these vlaues from????
 

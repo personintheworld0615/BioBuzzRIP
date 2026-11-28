@@ -32,7 +32,7 @@ public class Turret {
             bottomGoal = new Pose(58, 55);
         } else {
             topGoal = new Pose(82, 86);
-            bottomGoal = new Pose(82, 55);
+            bottomGoal = new Pose(78, 55);
         }
     }
 

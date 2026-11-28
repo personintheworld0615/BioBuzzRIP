@@ -116,6 +116,7 @@ public class RegressionTester extends LinearOpMode {
             telemetry.addData("Transfer Power", TRANSFER_POWER);
             telemetry.addData("Shooter  rpm", shooterRPM);
             telemetry.addData("Robot Distance",shooter.getDitance());
+            telemetry.addData("IMU HEading", follower.pose().heading());
             telemetry.update();
             realRPM = shooter.getRPM();
             telemetry.addData("ahufa", realRPM);

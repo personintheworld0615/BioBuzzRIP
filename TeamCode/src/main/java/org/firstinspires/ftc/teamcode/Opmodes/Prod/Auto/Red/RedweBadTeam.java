@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -40,14 +41,8 @@ public class RedweBadTeam extends LinearOpMode {
 
     public static Command autoRoutine() {
         return sequential(
-                //shoot
-//                parallel(
-//                        follow(follower, path1()),
-//                        sequential(
-//                                waitUntil(() -> follower.completion() > 0.6),
-//                                robot.autoIntakeCommand(500)
-//                        )
-//                ),
+                waitMs(15000),
+                shoot(),                   waitMs(5000),
                 follow(follower, path1())
 
         );

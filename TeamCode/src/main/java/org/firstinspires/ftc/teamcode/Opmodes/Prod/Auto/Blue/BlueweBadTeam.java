@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -40,7 +41,8 @@ public class BlueweBadTeam extends LinearOpMode {
 
     public static Command autoRoutine() {
         return sequential(
-                //shoot
+                waitMs(15000),
+shoot(),                   waitMs(5000),
                 follow(follower, path1())
 
         );
