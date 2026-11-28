@@ -154,8 +154,15 @@ public class Robot {
         }
         if(operator.dpadLeftWasPressed()){
             turretOff = !turretOff;
+            Scheduler.schedule(turret.defaultCommand());
         }
+        if(operator.dpadDownWasPressed()){
+            shooter.offdecrease();
+        }
+        if(operator.dpadUpWasPressed()){
+            shooter.offincrease();
 
+        }
 
         if (operator.right_trigger>0.5&&!shooterStuff.isScheduled()) {
             shooterStuff.schedule();

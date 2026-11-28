@@ -36,6 +36,7 @@ public class Shooter {
     InterpLUT lut;
     Pose topGoal;
     Pose bottomGoal;
+    int offset = 0;
 
 
 
@@ -96,7 +97,12 @@ public class Shooter {
     public double getRPM2() {
         return Math.abs(Shooter2.getVelocity()*2.14);
     }
-
+    public void offincrease(){
+        offset +=25;
+    }
+    public void offdecrease(){
+        offset -=25;
+    }
     public void spinToRpm() {
         double distance = getDitance();
         if(distance>1000){
