@@ -29,7 +29,7 @@ public class Robot {
     public Shooter shooter;
     public Intake intake;
     public Turret turret;
-    public ColorSensor colorSensor;
+//    public ColorSensor colorSensor;
     public Drivetrain drivetrain;
     public Follower follower;
 
@@ -59,7 +59,7 @@ public class Robot {
         operator = gamepad2;
         this.follower = follower;
         this.follower.setPose(new Pose(72,72,0));
-        colorSensor = new ColorSensor(hardwareMap);
+//        colorSensor = new ColorSensor(hardwareMap);
         shooter = new Shooter(hardwareMap, follower, red);
         intake = new Intake(hardwareMap, driver, operator);
          turret = new Turret(follower, hardwareMap, red);

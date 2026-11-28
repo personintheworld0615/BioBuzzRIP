@@ -16,6 +16,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
@@ -59,16 +60,18 @@ public class RedweBadTeam extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
+        robot = new Robot(hardwareMap,follower,gamepad1,gamepad2,true);
         waitForStart();
 
         if (isStopRequested()) return;
 
         Scheduler.schedule(autoRoutine());
+        Scheduler.schedule(robot.turret.aimCommand());
 
         while (opModeIsActive() && !isStopRequested()) {
             Scheduler.execute();
             follower.update();
+            PoseStorage.mypose = follower.pose();
         }
     }
 }

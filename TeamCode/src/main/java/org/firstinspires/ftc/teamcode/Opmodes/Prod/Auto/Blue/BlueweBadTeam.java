@@ -41,6 +41,7 @@ public class BlueweBadTeam extends LinearOpMode {
 
     public static Command autoRoutine() {
         return sequential(
+
                 waitMs(15000),
 shoot(),                   waitMs(5000),
                 follow(follower, path1())
@@ -59,12 +60,13 @@ shoot(),                   waitMs(5000),
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
+        robot = new Robot(hardwareMap,follower,gamepad1,gamepad2,false);
         waitForStart();
 
         if (isStopRequested()) return;
 
         Scheduler.schedule(autoRoutine());
+        Scheduler.schedule(robot.turret.aimCommand());
 
         while (opModeIsActive() && !isStopRequested()) {
             Scheduler.execute();

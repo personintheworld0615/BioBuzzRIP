@@ -15,6 +15,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
@@ -138,6 +139,8 @@ public class RedWeGood extends LinearOpMode {
 
         while (opModeIsActive() && !isStopRequested()) {
             robot.autoUpdate();
+            PoseStorage.mypose = follower.pose();
+
         }
     }
 }
