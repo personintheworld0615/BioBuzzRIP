@@ -109,7 +109,7 @@ public class Shooter {
             this.targetRPM = 3200;
             return;
         }else{
-            this.targetRPM = lut.get(distance);
+            this.targetRPM = lut.get(distance)+offset;
         }
         double currRPM = getRPM();
 
@@ -138,7 +138,7 @@ public class Shooter {
     }
     public void spinToRpm(double targetRPM) {
         double currRPM = getRPM();
-        this.targetRPM = targetRPM+offset;
+        this.targetRPM = targetRPM;
         // PID feedback
         double pidPower = pidfController.calculate(currRPM, targetRPM);
 

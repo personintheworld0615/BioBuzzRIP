@@ -108,7 +108,7 @@ public class Robot {
                     shooter.spinToRpm();
                 })
                 .setDone(
-                        ()-> operator.right_trigger<=0.5
+                        ()-> operator.left_trigger<=0.5
                 )
                 .setEnd(endCondition -> {
                     intake.setPowers(0, 0);
