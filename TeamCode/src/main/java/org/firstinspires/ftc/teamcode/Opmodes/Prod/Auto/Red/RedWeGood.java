@@ -1,7 +1,6 @@
-package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto;
+package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -19,9 +18,9 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "Red Bottom Auto")
+@Autonomous(name = "Red We Good Auto")
 @Config
-public class RedBottomAuto extends LinearOpMode {
+public class RedWeGood extends LinearOpMode {
 
     public static Follower follower;
     public static Robot robot;
@@ -30,7 +29,7 @@ public class RedBottomAuto extends LinearOpMode {
 
     public static Pose start = poseFactory.of(52.8345, 6.7338, 180);
     public static Pose gardenPoint = poseFactory.of(6.8707, 6.4971, 180);
-    public static Pose shootingPoint = poseFactory.of(36.246, 108.2781, 0);
+    public static Pose shootingPoint = poseFactory.of(54.99, 119.3, 0);
     public static Pose shootingPointCtrl1 = poseFactory.of(38.3716, 20.7982, 0);
     public static Pose shootingPointCtrl2 = poseFactory.of(15.4713, 98.2886, 0);
     public static Pose flowerIntakePoint = poseFactory.of(46.4569, 125.994, 90);
@@ -85,12 +84,13 @@ public class RedBottomAuto extends LinearOpMode {
                 // robot commands commented out for now, paths only
                 // drive to garden and intake
 //                deadline(
-                        sequential(
-                                follow(follower, goToGarden()),
-                                waitMs(gardenIntakeMs)
-                        ),
+//                        sequential(
+//                                follow(follower, goToGarden()),
+//                                waitMs(gardenIntakeMs)
+//                        ),
 //                        runIntake()//fix a bit
 //                ),
+                follow(follower, goToGarden()),
 
                 // garden -> shoot
                 follow(follower, shootGarden()),
@@ -99,19 +99,19 @@ public class RedBottomAuto extends LinearOpMode {
                 // shoot -> flower, flower intake down and intaking
 //                robot.intake.flowerIntakeDown(),
 //                deadline(
-                        sequential(
-                                follow(follower, intakeFlower()),
-                                waitMs(flowerIntakeMs)
-                        ),
+//                        sequential(
+//                                follow(follower, intakeFlower()),
+//                                waitMs(flowerIntakeMs)
+//                        ),
 //                        runIntake()
 //                ),
 
                 // back off the flower, then raise the flower intake
-                follow(follower, flowerBackup()),
-//                robot.intake.flowerIntakeUp(),
-
-                // flower -> shoot
-                follow(follower, flowerToShoot()),
+//                follow(follower, flowerBackup()),
+////                robot.intake.flowerIntakeUp(),
+//
+//                // flower -> shoot
+//                follow(follower, flowerToShoot()),
 //                shoot(),
 
                 // park

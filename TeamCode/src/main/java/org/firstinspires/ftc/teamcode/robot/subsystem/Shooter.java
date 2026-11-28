@@ -51,10 +51,16 @@ public class Shooter {
         }
 
         lut = new InterpLUT();
+        lut.add(0, 3300);
 
-        lut.add(0, 3200);
-        lut.add(10, 3200);
-        lut.add(1000000000, 3200);
+        lut.add(31, 3300);
+        lut.add(33, 3400);
+        lut.add(35, 3600);
+        lut.add(37,3700);
+        lut.add(40,4000);
+        lut.add(42,4200);
+        lut.add(10000000,4200);
+
         //yo where tf did you pull these vlaues from????
 
         lut.createLUT();
@@ -96,7 +102,12 @@ public class Shooter {
 
     public void spinToRpm() {
         double distance = getDitance();
-        this.targetRPM = lut.get(distance);
+        if(distance>1000){
+            this.targetRPM = 3200;
+            return;
+        }else{
+            this.targetRPM = lut.get(distance);
+        }
         double currRPM = getRPM();
 
 

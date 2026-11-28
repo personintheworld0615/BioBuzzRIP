@@ -47,10 +47,8 @@ public class Robot {
      private Command prepshootingtime;
      private Command shoot;
      private Command shooterStuff;
-    private Command flowerstuff;
 
     private boolean turretOff = false;
-    private boolean flowerDown = false;
 
 
     // Constructor
@@ -68,7 +66,6 @@ public class Robot {
         drivetrain = new Drivetrain(hardwareMap, this.follower);
         
         initializeCommands();
-        Scheduler.schedule(intake.flowerIntakeUp()); // just for all init's
     }
 
 
@@ -157,15 +154,6 @@ public class Robot {
         }
         if(operator.dpadLeftWasPressed()){
             turretOff = !turretOff;
-        }
-
-        if (operator.xWasPressed()) {
-            if (flowerDown) {
-                Scheduler.schedule(intake.flowerIntakeUp());
-            } else {
-                Scheduler.schedule(intake.flowerIntakeDown());
-            }
-            flowerDown = !flowerDown;
         }
 
 

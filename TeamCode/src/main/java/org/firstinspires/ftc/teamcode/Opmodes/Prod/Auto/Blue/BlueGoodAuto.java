@@ -1,7 +1,6 @@
-package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto;
+package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
 
 import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -29,19 +28,18 @@ public class BlueGoodAuto extends LinearOpMode {
     public static PoseFactory poseFactory = PoseFactory.degrees();
 
     // RedBottomAuto poses rotated 180 degrees about the field center: (144 - x, 144 - y, heading + 180)
+    public static Pose start = poseFactory.of(141.5 - 52.8345, 141.5 - 6.7338, 0);
+    public static Pose gardenPoint = poseFactory.of(141.5 - 6.8707, 141.5 - 6.4971, 0);
+    public static Pose shootingPoint = poseFactory.of(141.5 - 54.99, 141.5 - 119.3, 180);
+    public static Pose shootingPointCtrl1 = poseFactory.of(141.5 - 38.3716, 141.5 - 20.7982, 180);
+    public static Pose shootingPointCtrl2 = poseFactory.of(141.5 - 15.4713, 141.5 - 98.2886, 180);
+    public static Pose flowerIntakePoint = poseFactory.of(141.5 - 46.4569, 141.5 - 125.994, 270);
+    public static Pose flowerIntakePointCtrl1 = poseFactory.of(141.5 - 48.1417, 141.5 - 115.3172, 180);
 
-    public static Pose start = poseFactory.of(144 - 52.8345, 144 - 6.7338, 0);
-    public static Pose gardenPoint = poseFactory.of(144 - 6.8707, 144 - 6.4971, 0);
-    public static Pose shootingPoint = poseFactory.of(144 - 36.246, 144 - 108.2781, 180);
-    public static Pose shootingPointCtrl1 = poseFactory.of(144 - 38.3716, 144 - 20.7982, 180);
-    public static Pose shootingPointCtrl2 = poseFactory.of(144 - 15.4713, 144 - 98.2886, 180);
-    public static Pose flowerIntakePoint = poseFactory.of(144 - 46.4569, 144 - 125.994, 270);
-    public static Pose flowerIntakePointCtrl1 = poseFactory.of(144 - 48.1417, 144 - 115.3172, 180);
     // backed off from the flower so the flower intake can go up without hitting it
-    public static Pose flowerBackupPoint = poseFactory.of(144 - 46.4569, 144 - 119.994, 270);
-    public static Pose endPoint = poseFactory.of(144 - 10.4114, 144 - 107.508, 180);
+    public static Pose flowerBackupPoint = poseFactory.of(141.5 - 46.4569, 141.5 - 119.994, 270);
+    public static Pose endPoint = poseFactory.of(141.5 - 10.4114, 141.5 - 107.508, 180);
 
-    // time spent sitting at each intake spot before driving off
     public static double gardenIntakeMs = 750;
     public static double flowerIntakeMs = 750;
 

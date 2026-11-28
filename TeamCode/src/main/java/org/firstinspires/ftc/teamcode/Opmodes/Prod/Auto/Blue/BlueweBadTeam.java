@@ -1,9 +1,6 @@
-package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto;
+package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
 
-import static com.pedropathing.api.Paths.*;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -15,16 +12,15 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "blue")
+@Autonomous(name = "Blue When We Bad")
 @Config
-public class bluebad extends LinearOpMode {
+public class BlueweBadTeam extends LinearOpMode {
 
     public static Follower follower;
     public static final PoseFactory poseFactory = PoseFactory.degrees();
@@ -45,13 +41,6 @@ public class bluebad extends LinearOpMode {
     public static Command autoRoutine() {
         return sequential(
                 //shoot
-//                parallel(
-//                        follow(follower, path1()),
-//                        sequential(
-//                                waitUntil(() -> follower.completion() > 0.6),
-//                                robot.autoIntakeCommand(500)
-//                        )
-//                ),
                 follow(follower, path1())
 
         );

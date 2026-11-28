@@ -61,6 +61,9 @@ public class TurretTester extends LinearOpMode {
             telemetry.addData("Robot Y", "%.2f", robotY);
             telemetry.addData("Heading (Radians)", "%.4f", headingRad);
             telemetry.addData("Heading (Degrees)", "%.2f", headingDeg);
+            telemetry.addData("Heading (Degrees)", "%.2f", headingDeg);
+
+            telemetry.addData("Heading turret (Degrees)", "%.2f", turret.turretAngle());
 
             telemetry.addLine("========== TARGET SELECTION ==========");
             telemetry.addData("Selected Goal",
