@@ -15,6 +15,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
@@ -137,7 +138,10 @@ public class BlueGoodAuto extends LinearOpMode {
         Scheduler.schedule(autoRoutine());
 
         while (opModeIsActive() && !isStopRequested()) {
-            robot.autoUpdate();
+            follower.update();
+            PoseStorage.mypose = follower.pose();
+            Scheduler.execute();;
+
         }
     }
 }

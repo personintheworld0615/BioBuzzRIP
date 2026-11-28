@@ -138,8 +138,9 @@ public class RedWeGood extends LinearOpMode {
         Scheduler.schedule(autoRoutine());
 
         while (opModeIsActive() && !isStopRequested()) {
-            robot.autoUpdate();
             PoseStorage.mypose = follower.pose();
+            follower.update();
+            Scheduler.execute();
 
         }
     }

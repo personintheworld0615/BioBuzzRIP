@@ -16,6 +16,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
@@ -71,6 +72,8 @@ shoot(),                   waitMs(5000),
         while (opModeIsActive() && !isStopRequested()) {
             Scheduler.execute();
             follower.update();
+            PoseStorage.mypose = follower.pose();
+
         }
     }
 }
