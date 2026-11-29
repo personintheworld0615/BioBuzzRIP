@@ -67,7 +67,7 @@ public class BlueGoodAuto extends LinearOpMode {
         return Command.build()
                 .setExecute(() -> {
                     robot.intake.setPowers(1.0, 0.5);
-                    robot.shooter.spinToRpm(-1000);
+                    robot.shooter.setPower(-0.3);
                 })
                 .setEnd(endCondition -> robot.intake.stop())
                 .requiring(robot.intake);
@@ -82,7 +82,7 @@ public class BlueGoodAuto extends LinearOpMode {
                 shoot(),
                 parallel(
                         waitMs(1500),
-                        instant(()-> robot.shooter.spinToRpm(-500))
+                        instant(()-> robot.shooter.setPower(-0.3))
                 ),
 
                 deadline(

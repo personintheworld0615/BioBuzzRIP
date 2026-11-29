@@ -144,7 +144,7 @@ public class Shooter {
         // PID feedback
         double pidPower = pidfController.calculate(currRPM, targetRPM);
 
-        double power = Range.clip(pidPower , -1, 1);
+        double power = Range.clip(pidPower , 0, 1);
 
         double currRPM2 = getRPM2();
 
