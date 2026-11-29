@@ -67,9 +67,9 @@ public class Robot {
             this.follower.setPose(new Pose(72,72,0));
         }
         if(red){
-            posereset = new Pose(6.06, 123.99,0);
+            posereset = new Pose(6.06, 112.42,0);
         }else{
-            posereset = new Pose(135.64, 17.22,Math.toRadians(180));
+            posereset = new Pose(135.64, 29.2,Math.toRadians(180));
         }
 //        colorSensor = new ColorSensor(hardwareMap);
         shooter = new Shooter(hardwareMap, follower, red);
