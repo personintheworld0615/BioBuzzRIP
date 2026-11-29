@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystem;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.behaviors.EndCondition;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,13 +10,15 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-
+@Config
 public class Intake {
 
     private DcMotor intake;
     private DcMotor transfer;
     private Gamepad driver;
     private Gamepad operator;
+    public static double transferIntake = 0.5;
+
 
 
     public Intake(HardwareMap hardwareMap , Gamepad gamepad1, Gamepad gamepad2) {
@@ -36,11 +39,11 @@ public class Intake {
         Command intakeballs = Command.build()
                 .setStart(()->{
                     intake.setPower(1);
-                    transfer.setPower(0.7);
+                    transfer.setPower(transferIntake);
                 })
                 .setExecute(()->{
                     intake.setPower(1);
-                    transfer.setPower(0.7);
+                    transfer.setPower(transferIntake);
                 })
                 .setPriority(30)
                 .setDone(()-> operator.right_trigger<=0.5)
@@ -50,8 +53,8 @@ public class Intake {
                     }
                 })
                 .requiring(this);
-
         return intakeballs;
+
     }
     public Command reverse(){
         Command reverse = Command.build()

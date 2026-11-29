@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "Blue Good Auto REAL")
+@Autonomous(name = "Blue Good Auto RUN")
 @Config
 public class BlueGoodAuto extends LinearOpMode {
 
@@ -64,7 +64,7 @@ public class BlueGoodAuto extends LinearOpMode {
 
     public static Command runIntake() {
         return Command.build()
-                .setExecute(() -> robot.intake.setPowers(1.0, 0.7))
+                .setExecute(() -> robot.intake.setPowers(1.0, 0.5))
                 .setEnd(endCondition -> robot.intake.stop())
                 .requiring(robot.intake);
     }
@@ -76,6 +76,7 @@ public class BlueGoodAuto extends LinearOpMode {
     public static Command autoRoutine() {
         return sequential(
                 shoot(),
+                waitMs(1500),
                 // robot commands commented out for now, paths only
                 // drive to garden and intake
                 deadline(
@@ -88,8 +89,6 @@ public class BlueGoodAuto extends LinearOpMode {
 
                 // garden -> shoot
                 follow(follower, shootGarden()),
-//                shoot(),
-
                 shoot(),
 
                 // park

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -20,7 +21,7 @@ import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "Red We Good Auto")
+@Autonomous(name = "Red We Good Auto RUN")
 @Config
 public class RedWeGood extends LinearOpMode {
 
@@ -30,8 +31,8 @@ public class RedWeGood extends LinearOpMode {
     public static PoseFactory poseFactory = PoseFactory.degrees();
 
     public static Pose start = poseFactory.of(52.8345, 6.7338, 180);
-    public static Pose gardenPoint = poseFactory.of(6.8707, 6.4971, 180);
-    public static Pose shootingPoint = poseFactory.of(54.99, 119.3, 0);
+    public static Pose gardenPoint = poseFactory.of(9, 6.4971, 180);
+    public static Pose shootingPoint = poseFactory.of(54.99, 130, 0);
     public static Pose shootingPointCtrl1 = poseFactory.of(38.3716, 20.7982, 0);
     public static Pose shootingPointCtrl2 = poseFactory.of(15.4713, 98.2886, 0);
     public static Pose flowerIntakePoint = poseFactory.of(46.4569, 125.994, 90);
@@ -41,8 +42,8 @@ public class RedWeGood extends LinearOpMode {
     public static Pose endPoint = poseFactory.of(10.4114, 95.00, 0);
 
     // time spent sitting at each intake spot before driving off
-    public static double gardenIntakeMs = 3000;
-    public static double maxspeed = 0.2;
+    public static double gardenIntakeMs = 1000;
+    public static double maxspeed = 0.3;
 
 
     public static Path goToGarden() {
@@ -77,7 +78,10 @@ public class RedWeGood extends LinearOpMode {
     // it would stop instantly. This one runs until whatever group it's in ends it.
     public static Command runIntake() {
         return Command.build()
-                .setExecute(() -> robot.intake.setPowers(1.0, 0.7))
+                .setExecute(() -> {
+                    robot.intake.setPowers(1.0, 0.5);
+                    robot.shooter.spinToRpm(-1000);
+                })
                 .setEnd(endCondition -> robot.intake.stop())
                 .requiring(robot.intake);
     }
@@ -89,6 +93,11 @@ public class RedWeGood extends LinearOpMode {
     public static Command autoRoutine() {
         return sequential(
                 shoot(),
+                parallel(
+                     waitMs(1500),
+                        instant(()-> robot.shooter.spinToRpm(-500))
+                ),
+
                 deadline(
                         sequential(
                                 follow(follower, goToGarden()),

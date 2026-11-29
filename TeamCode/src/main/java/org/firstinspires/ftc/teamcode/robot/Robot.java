@@ -10,6 +10,9 @@ import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -18,12 +21,14 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Util.MyTelem;
 import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.subsystem.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Turret;
+@Config
 
 public class Robot {
 
@@ -131,7 +136,7 @@ public class Robot {
                                         shooter.isRPMGood() ||
                                                 operator.left_trigger <= 0.5
                                 ),
-                                waitMs(500)
+                                waitMs(1500)
                         ),
 
                         conditional(
@@ -228,9 +233,12 @@ public class Robot {
         );
     }
     public void update() {
+
         follower.update();
         MainLoop();
         Scheduler.execute();
+        MyTelem.update();
+
     }
     public void autoUpdate() {
         follower.update();
