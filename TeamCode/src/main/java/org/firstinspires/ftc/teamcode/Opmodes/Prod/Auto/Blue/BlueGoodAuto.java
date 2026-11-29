@@ -107,7 +107,8 @@ public class BlueGoodAuto extends LinearOpMode {
         // Robot's constructor sets the pose to (72, 72, 0), so set the start pose after it
         follower.setPose(start);
         follower.update();
-
+        Scheduler.schedule(robot.turret.aimCommand());
+        Scheduler.execute();
         waitForStart();
 
         if (isStopRequested()) return;

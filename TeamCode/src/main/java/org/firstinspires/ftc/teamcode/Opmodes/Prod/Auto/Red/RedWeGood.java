@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -40,11 +41,16 @@ public class RedWeGood extends LinearOpMode {
     public static Pose endPoint = poseFactory.of(10.4114, 95.00, 0);
 
     // time spent sitting at each intake spot before driving off
-    public static double gardenIntakeMs = 750;
-    public static double flowerIntakeMs = 750;
+    public static double gardenIntakeMs = 3000;
+    public static double maxspeed = 0.2;
+
 
     public static Path goToGarden() {
-        return Paths.line(start, gardenPoint).linear(start, gardenPoint);
+        return Paths.line(start, gardenPoint)
+                .linear(start, gardenPoint)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(maxspeed)
+                );
     }
 
     public static Path shootGarden() {
@@ -82,40 +88,19 @@ public class RedWeGood extends LinearOpMode {
 
     public static Command autoRoutine() {
         return sequential(
-                // robot commands commented out for now, paths only
-                // drive to garden and intake
-//                deadline(
-//                        sequential(
-//                                follow(follower, goToGarden()),
-//                                waitMs(gardenIntakeMs)
-//                        ),
-//                        runIntake()//fix a bit
-//                ),
-                follow(follower, goToGarden()),
+                shoot(),
+                deadline(
+                        sequential(
+                                follow(follower, goToGarden()),
+                                waitMs(gardenIntakeMs)
+                        ),
+                        runIntake()
+                ),
 
-                // garden -> shoot
                 follow(follower, shootGarden()),
-//                shoot(),
 
-                // shoot -> flower, flower intake down and intaking
-//                robot.intake.flowerIntakeDown(),
-//                deadline(
-//                        sequential(
-//                                follow(follower, intakeFlower()),
-//                                waitMs(flowerIntakeMs)
-//                        ),
-//                        runIntake()
-//                ),
+                shoot(),
 
-                // back off the flower, then raise the flower intake
-//                follow(follower, flowerBackup()),
-////                robot.intake.flowerIntakeUp(),
-//
-//                // flower -> shoot
-//                follow(follower, flowerToShoot()),
-//                shoot(),
-
-                // park
                 follow(follower, shootToLeave())
         );
     }
@@ -130,7 +115,8 @@ public class RedWeGood extends LinearOpMode {
         // Robot's constructor sets the pose to (72, 72, 0), so set the start pose after it
         follower.setPose(start);
         follower.update();
-
+        Scheduler.schedule(robot.turret.aimCommand());
+        Scheduler.execute();
         waitForStart();
 
         if (isStopRequested()) return;

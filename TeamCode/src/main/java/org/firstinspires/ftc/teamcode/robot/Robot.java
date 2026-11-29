@@ -193,14 +193,14 @@ public class Robot {
         Command prep = Command.build()
                 .setExecute(() -> {
                     intake.setPowers(1.0, -0.5);
-                    shooter.spinToRpm(3200);
+                    shooter.spinToRpm(3300);
                 })
 //                .setPriority(50)
                 .requiring(intake, shooter);
         Command shoot = Command.build()
                 .setExecute(() -> {
                     intake.setPowers(1.0, 1.0);
-                    shooter.spinToRpm(3200);
+                    shooter.spinToRpm(3300);
                 })
                 .setEnd(endCondition -> {
                     intake.setPowers(0, 0);
