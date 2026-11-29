@@ -211,7 +211,7 @@ public class Robot {
 
         return sequential(
                 race(
-                        prep.until(() -> shooter.isRPMGood(3100,3300)),
+                        prep.until(() -> shooter.isRPMGood(3200,3400)),
                         waitMs(1500)
                 ),
                 race(
