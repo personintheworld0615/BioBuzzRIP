@@ -217,8 +217,7 @@ public class Shooter {
         return "Shooter1 power: " + Shooter.getPower() + " rpm: " + getRPM() + "\n"
                 + "Shooter2 power: " + Shooter2.getPower() + " rpm: " + getRPM2() + "\n"
                 + "Distance: " + distance + " LUT: " + lut.get(distance) + "\n"
-                + "Target RPM: " + this.targetRPM + "\n"
-                + "Linkage pos: " + linkage.getPosition();
+                + "Target RPM: " + this.targetRPM + "\n";
     }
 
 

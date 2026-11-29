@@ -111,7 +111,7 @@ public class Robot {
 
         prepshootingtime = Command.build()
                 .setExecute(() -> {
-                    intake.setPowers(0, -0.5);
+                    intake.setPowers(0, -0);
                     shooter.spinToRpm();
                 })
                 .setPriority(50)
@@ -200,7 +200,7 @@ public class Robot {
     public Command autonShootSequence(boolean stopFlywheelAfter) {
         Command prep = Command.build()
                 .setExecute(() -> {
-                    intake.setPowers(1.0, -0.5);
+                    intake.setPowers(1.0, 0);
                     shooter.spinToRpm(3300);
                 })
 //                .setPriority(50)
