@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
 
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -31,8 +32,8 @@ public class BlueGoodAuto extends LinearOpMode {
 
     // RedBottomAuto poses rotated 180 degrees about the field center: (144 - x, 144 - y, heading + 180)
     public static Pose start = poseFactory.of(141.5 - 52.8345, 141.5 - 6.7338, 0);
-    public static Pose gardenPoint = poseFactory.of(141.5 - 6.8707, 141.5 - 6.4971, 0);
-    public static Pose shootingPoint = poseFactory.of(141.5 - 54.99, 141.5 - 119.3, 180);
+    public static Pose gardenPoint = poseFactory.of(141.5 - 9, 141.5 - 6.4971, 0);
+    public static Pose shootingPoint = poseFactory.of(141.5 - 54.99, 141.5 - 130, 180);
     public static Pose shootingPointCtrl1 = poseFactory.of(141.5 - 38.3716, 141.5 - 20.7982, 180);
     public static Pose shootingPointCtrl2 = poseFactory.of(141.5 - 15.4713, 141.5 - 98.2886, 180);
 //    public static Pose flowerIntakePoint = poseFactory.of(141.5 - 46.4569, 141.5 - 125.994, 270);
@@ -42,8 +43,8 @@ public class BlueGoodAuto extends LinearOpMode {
 //    public static Pose flowerBackupPoint = poseFactory.of(141.5 - 46.4569, 141.5 - 119.994, 270);
     public static Pose endPoint = poseFactory.of(141.5 - 10.4114, 141.5 - 95.00, 180);
 
-    public static double gardenIntakeMs = 3000;
-    public static double maxspeed = 0.2;
+    public static double gardenIntakeMs = 1000;
+    public static double maxspeed = 0.3;
 
     public static Path goToGarden() {
         return Paths.line(start, gardenPoint)
@@ -64,7 +65,10 @@ public class BlueGoodAuto extends LinearOpMode {
 
     public static Command runIntake() {
         return Command.build()
-                .setExecute(() -> robot.intake.setPowers(1.0, 0.5))
+                .setExecute(() -> {
+                    robot.intake.setPowers(1.0, 0.5);
+                    robot.shooter.setPower(-0.2);
+                })
                 .setEnd(endCondition -> robot.intake.stop())
                 .requiring(robot.intake);
     }
@@ -76,9 +80,11 @@ public class BlueGoodAuto extends LinearOpMode {
     public static Command autoRoutine() {
         return sequential(
                 shoot(),
-                waitMs(1500),
-                // robot commands commented out for now, paths only
-                // drive to garden and intake
+                parallel(
+                        waitMs(1500),
+                        instant(()-> robot.shooter.setPower(-0.2))
+                ),
+
                 deadline(
                         sequential(
                                 follow(follower, goToGarden()),
@@ -87,11 +93,10 @@ public class BlueGoodAuto extends LinearOpMode {
                         runIntake()
                 ),
 
-                // garden -> shoot
                 follow(follower, shootGarden()),
+
                 shoot(),
 
-                // park
                 follow(follower, shootToLeave())
         );
     }
