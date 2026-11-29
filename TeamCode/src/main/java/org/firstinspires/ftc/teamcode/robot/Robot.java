@@ -89,12 +89,11 @@ public class Robot {
     // Initialize all commands once
     private void initializeCommands() {
 
-        // Intake (Driver gamepad)
-//        parallel(
-//                intakeCommand = intake.intake(),
-//                instant(()->shooter.setPower(-0.3))
-//        );
-        intakeCommand = intake.intake();
+        intakeCommand=  parallel(
+                intake.intake(),
+                instant(()->shooter.setPower(-0.3))
+        );
+//        intakeCommand = intake.intake();
 
         reverseCommand = intake.reverse()
                 .until(() -> operator.rightBumperWasReleased());
@@ -225,7 +224,7 @@ public class Robot {
                 ),
                 race(
                         shoot,
-                        waitMs(1200)
+                        waitMs(3000)
                 )
         );
     }

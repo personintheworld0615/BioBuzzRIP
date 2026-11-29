@@ -57,9 +57,9 @@ public class Shooter {
         lut.add(0, 3200);
 
         lut.add(36, 3200);
-        lut.add(48, 3300);
-        lut.add(52, 3330);
-        lut.add(10000000,3400);
+        lut.add(48, 3200);//3300
+        lut.add(52, 3200);//3300
+        lut.add(10000000,3200);//3400
 
         //yo where tf did you pull these vlaues from????
 
@@ -133,7 +133,7 @@ public class Shooter {
     }
 
     public boolean isRPMGood(){
-        return (getRPM()>= targetRPM-200) && (getRPM()<= targetRPM+200) && (getRPM2()>= targetRPM-200) && (getRPM2()<= targetRPM+200);
+        return (getRPM()>= targetRPM-100) && (getRPM()<= targetRPM+100) && (getRPM2()>= targetRPM-100) && (getRPM2()<= targetRPM+100);
     }
     public boolean isRPMGood(double low, double high){
         return (getRPM()>=low&&getRPM()<=high);
@@ -151,9 +151,17 @@ public class Shooter {
         double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
 
         double power2 = Range.clip(pidPower2, 0, 1);
-        Shooter.setPower(power);
 
-        Shooter2.setPower(power2);
+        // Run This Shit
+
+//        if(currRPM < targetRPM){
+//            Shooter.setPower(1);
+//            Shooter2.setPower(0);
+//
+//        } if (currRPM > targetRPM) {
+//            Shooter.setPower(0);
+//            Shooter2.setPower(0);
+//        }
 
 
     }
