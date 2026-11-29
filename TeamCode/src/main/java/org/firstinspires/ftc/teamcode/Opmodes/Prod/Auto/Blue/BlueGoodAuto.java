@@ -118,7 +118,7 @@ public class BlueGoodAuto extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
             PoseStorage.mypose = follower.pose();
-            Scheduler.execute();;
+            Scheduler.execute();
 
         }
     }
