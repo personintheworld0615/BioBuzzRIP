@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
 
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -19,7 +20,7 @@ import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "Blue Good Auto")
+@Autonomous(name = "Blue Good Auto REAL")
 @Config
 public class BlueGoodAuto extends LinearOpMode {
 
@@ -34,42 +35,33 @@ public class BlueGoodAuto extends LinearOpMode {
     public static Pose shootingPoint = poseFactory.of(141.5 - 54.99, 141.5 - 119.3, 180);
     public static Pose shootingPointCtrl1 = poseFactory.of(141.5 - 38.3716, 141.5 - 20.7982, 180);
     public static Pose shootingPointCtrl2 = poseFactory.of(141.5 - 15.4713, 141.5 - 98.2886, 180);
-    public static Pose flowerIntakePoint = poseFactory.of(141.5 - 46.4569, 141.5 - 125.994, 270);
-    public static Pose flowerIntakePointCtrl1 = poseFactory.of(141.5 - 48.1417, 141.5 - 115.3172, 180);
+//    public static Pose flowerIntakePoint = poseFactory.of(141.5 - 46.4569, 141.5 - 125.994, 270);
+//    public static Pose flowerIntakePointCtrl1 = poseFactory.of(141.5 - 48.1417, 141.5 - 115.3172, 180);
+//
+//    // backed off from the flower so the flower intake can go up without hitting it
+//    public static Pose flowerBackupPoint = poseFactory.of(141.5 - 46.4569, 141.5 - 119.994, 270);
+    public static Pose endPoint = poseFactory.of(141.5 - 10.4114, 141.5 - 95.00, 180);
 
-    // backed off from the flower so the flower intake can go up without hitting it
-    public static Pose flowerBackupPoint = poseFactory.of(141.5 - 46.4569, 141.5 - 119.994, 270);
-    public static Pose endPoint = poseFactory.of(141.5 - 10.4114, 141.5 - 107.508, 180);
-
-    public static double gardenIntakeMs = 750;
-    public static double flowerIntakeMs = 750;
+    public static double gardenIntakeMs = 3000;
+    public static double maxspeed = 0.2;
 
     public static Path goToGarden() {
-        return Paths.line(start, gardenPoint).linear(start, gardenPoint);
+        return Paths.line(start, gardenPoint)
+                .linear(start, gardenPoint)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(maxspeed)
+                );
     }
 
     public static Path shootGarden() {
         return Paths.curve(gardenPoint, shootingPointCtrl1, shootingPointCtrl2, shootingPoint).linear(gardenPoint, shootingPoint);
     }
 
-    public static Path intakeFlower() {
-        return Paths.curve(shootingPoint, flowerIntakePointCtrl1, flowerIntakePoint).linear(shootingPoint, flowerIntakePoint);
-    }
-
-    public static Path flowerBackup() {
-        return Paths.line(flowerIntakePoint, flowerBackupPoint).linear(flowerIntakePoint, flowerBackupPoint);
-    }
-
-    public static Path flowerToShoot() {
-        return Paths.line(flowerBackupPoint, shootingPoint).linear(flowerBackupPoint, shootingPoint);
-    }
 
     public static Path shootToLeave() {
         return Paths.line(shootingPoint, endPoint).linear(shootingPoint, endPoint);
     }
 
-    // intake.intake() ends as soon as the operator trigger is released, so in auto
-    // it would stop instantly. This one runs until whatever group it's in ends it.
     public static Command runIntake() {
         return Command.build()
                 .setExecute(() -> robot.intake.setPowers(1.0, 0.7))
@@ -83,37 +75,22 @@ public class BlueGoodAuto extends LinearOpMode {
 
     public static Command autoRoutine() {
         return sequential(
+                shoot(),
                 // robot commands commented out for now, paths only
                 // drive to garden and intake
-//                deadline(
+                deadline(
                         sequential(
                                 follow(follower, goToGarden()),
                                 waitMs(gardenIntakeMs)
                         ),
-//                        runIntake()//fix a bit
-//                ),
+                        runIntake()
+                ),
 
                 // garden -> shoot
                 follow(follower, shootGarden()),
 //                shoot(),
 
-                // shoot -> flower, flower intake down and intaking
-//                robot.intake.flowerIntakeDown(),
-//                deadline(
-                        sequential(
-                                follow(follower, intakeFlower()),
-                                waitMs(flowerIntakeMs)
-                        ),
-//                        runIntake()
-//                ),
-
-                // back off the flower, then raise the flower intake
-                follow(follower, flowerBackup()),
-//                robot.intake.flowerIntakeUp(),
-
-                // flower -> shoot
-                follow(follower, flowerToShoot()),
-//                shoot(),
+                shoot(),
 
                 // park
                 follow(follower, shootToLeave())

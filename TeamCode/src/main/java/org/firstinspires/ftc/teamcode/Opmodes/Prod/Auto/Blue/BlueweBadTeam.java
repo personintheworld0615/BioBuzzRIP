@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "Blue When We Bad")
+@Autonomous(name = "Blue When We Bad renamed")
 @Config
 public class BlueweBadTeam extends LinearOpMode {
 

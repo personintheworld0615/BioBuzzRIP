@@ -37,7 +37,7 @@ public class RedWeGood extends LinearOpMode {
     public static Pose flowerIntakePointCtrl1 = poseFactory.of(48.1417, 115.3172, 0);
     // backed off from the flower so the flower intake can go up without hitting it
     public static Pose flowerBackupPoint = poseFactory.of(46.4569, 119.994, 90);
-    public static Pose endPoint = poseFactory.of(10.4114, 107.508, 0);
+    public static Pose endPoint = poseFactory.of(10.4114, 95.00, 0);
 
     // time spent sitting at each intake spot before driving off
     public static double gardenIntakeMs = 750;

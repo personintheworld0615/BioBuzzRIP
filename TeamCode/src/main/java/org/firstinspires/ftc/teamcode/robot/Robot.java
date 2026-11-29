@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.loop;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -50,6 +51,7 @@ public class Robot {
      private Command shooterStuff;
 
     private boolean turretOff = false;
+    private Pose posereset;
 
 
     // Constructor
@@ -63,6 +65,11 @@ public class Robot {
             this.follower.setPose(PoseStorage.mypose);
         }else{
             this.follower.setPose(new Pose(72,72,0));
+        }
+        if(red){
+            posereset = new Pose(6.06, 123.99,0);
+        }else{
+            posereset = new Pose(135.64, 17.22,Math.toRadians(180));
         }
 //        colorSensor = new ColorSensor(hardwareMap);
         shooter = new Shooter(hardwareMap, follower, red);
@@ -96,7 +103,7 @@ public class Robot {
 
         prepshootingtime = Command.build()
                 .setExecute(() -> {
-                    intake.setPowers(1.0, -0.5);
+                    intake.setPowers(0, -0.5);
                     shooter.spinToRpm();
                 })
                 .setPriority(50)
@@ -119,15 +126,20 @@ public class Robot {
 
         shooterStuff = deadline(
                 sequential(
-                        prepshootingtime.until(() ->
-                                shooter.isRPMGood()||
-                                        operator.left_trigger <= 0.5
+                        parallel(
+                                prepshootingtime.until(() ->
+                                        shooter.isRPMGood() ||
+                                                operator.left_trigger <= 0.5
+                                ),
+                                waitMs(500)
                         ),
 
                         conditional(
                                 () -> operator.left_trigger > 0.5,
 
-                                shoot.until(() -> operator.left_trigger <= 0.5),
+                                shoot.until(() ->
+                                        operator.left_trigger <= 0.5
+                                ),
 
                                 instant(() -> {
                                     intake.stop();
@@ -136,7 +148,9 @@ public class Robot {
                         )
                 ),
 
-                turret.aimCommand().until(() -> operator.left_trigger <= 0.5).unless(()-> turretOff)
+                turret.aimCommand()
+                        .until(() -> operator.left_trigger <= 0.5)
+                        .unless(() -> turretOff)
         );
     }
 
@@ -164,9 +178,11 @@ public class Robot {
         if(operator.dpadDownWasPressed()){
             shooter.offdecrease();
         }
+        if(driver.dpadUpWasPressed()){
+            follower.setPose(posereset);
+        }
         if(operator.dpadUpWasPressed()){
             shooter.offincrease();
-
         }
 
         if (operator.left_trigger>0.5&&!shooterStuff.isScheduled()) {

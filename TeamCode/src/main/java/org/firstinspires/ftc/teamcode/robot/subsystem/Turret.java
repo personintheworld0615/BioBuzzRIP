@@ -21,6 +21,8 @@ public class Turret {
     public static double SERVO_CENTER = 0.5;
     public static double SERVO_RANGE_DEG = 350;
     public static boolean SERVO_REVERSED = false;
+    public static double AIM_TOLERANCE_DEG = 0.01;
+
 
     // YO YOU GOTTA PASS IN HARDWAREMAP
     public Turret(Follower follower, HardwareMap hw, boolean red) {
@@ -105,6 +107,13 @@ public class Turret {
 
         return radtoDegrees(Math.atan2(diffY, diffX));
     }
+    public boolean isAimed() {
+        double error = getError();
+        double ticks = errorToServo(error);
+        return Math.abs(ticks-servo.getPosition()) <= AIM_TOLERANCE_DEG;
+    }
+
+
 
     public Command aimCommand() {
         return Command.build()
