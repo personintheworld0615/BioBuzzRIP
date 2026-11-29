@@ -90,6 +90,10 @@ public class Robot {
     private void initializeCommands() {
 
         // Intake (Driver gamepad)
+//        parallel(
+//                intakeCommand = intake.intake(),
+//                instant(()->shooter.setPower(-0.3))
+//        );
         intakeCommand = intake.intake();
 
         reverseCommand = intake.reverse()
