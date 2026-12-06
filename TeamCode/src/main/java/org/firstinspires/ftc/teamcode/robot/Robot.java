@@ -17,6 +17,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -131,7 +132,6 @@ public class Robot {
                 })
                 .setPriority(50)
                 .requiring(intake, shooter);
-
         shooterStuff = deadline(
                 sequential(
                         parallel(
@@ -229,14 +229,7 @@ public class Robot {
         );
     }
 
-    public Command autoIntakeCommand(double wait) {
-        return deadline(
-                waitMs(wait),
-                intake.intake()
-        );
-    }
     public void update() {
-
         follower.update();
         MainLoop();
         Scheduler.execute();

@@ -126,10 +126,6 @@ public class Turret {
                 .setExecute(() -> servo.setPosition(SERVO_CENTER))
                 .requiring(servo);
     }
-    public double turretAngle(){
-        return radtoDegrees(follower.pose().heading()+180);
-
-    }
 
     private double radtoDegrees(double radians) {
         double degrees = Math.toDegrees(radians);

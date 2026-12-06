@@ -73,7 +73,7 @@ public class RegressionTester extends LinearOpMode {
         // BRAKE BEHAVIOR
         // =========================
         Follower follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(72,72,0));
+        follower.setPose(new Pose(70.75,70.75,0));
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         shooter = new Shooter(hardwareMap,follower,false);

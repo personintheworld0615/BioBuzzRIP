@@ -21,7 +21,7 @@ public class TurretTester extends LinearOpMode {
 
         // Initialize follower using your Constants
         Follower follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(72,72,0));
+        follower.setPose(new Pose(70.75,70.75,0));
 
         // Initialize turret
         Turret turret = new Turret(follower, hardwareMap, red);
@@ -63,7 +63,6 @@ public class TurretTester extends LinearOpMode {
             telemetry.addData("Heading (Degrees)", "%.2f", headingDeg);
             telemetry.addData("Heading (Degrees)", "%.2f", headingDeg);
 
-            telemetry.addData("Heading turret (Degrees)", "%.2f", turret.turretAngle());
 
             telemetry.addLine("========== TARGET SELECTION ==========");
             telemetry.addData("Selected Goal",
