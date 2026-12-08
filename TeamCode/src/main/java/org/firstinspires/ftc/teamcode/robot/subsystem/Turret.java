@@ -36,6 +36,8 @@ public class Turret {
             topGoal = new Pose(90, 86);
             bottomGoal = new Pose(78, 55);
         }
+        // add interpoelated lookup table its gonna make ti easier
+
     }
 
     public void targetToGoal() {

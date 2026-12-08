@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.Opmodes.Testers;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -27,10 +28,13 @@ public class BotTester extends LinearOpMode {
     public static double shootermotorpower = 0.0;
     public static double shootermotorpower2 = 0.0;
 
-
     public static double TURRET_SERVO_POWER = 0.5;
     public static double HOOD_SERVO_POWER = 0.5;
+
     public static double FLOWER_SERVO_POWER = 0.5;
+    public static double FLOWER2_SERVO_POWER = 0.5;
+
+    public static double BLOCKER_POSITION = 0.5;
 
     // =========================
     // MOTORS
@@ -51,6 +55,9 @@ public class BotTester extends LinearOpMode {
     private CRServo hood;
 
     private Servo flower1;
+    private Servo flower2;
+    private Servo blocker;
+
     private Shooter shooter;
 
     @Override
@@ -68,20 +75,25 @@ public class BotTester extends LinearOpMode {
         turret1 = hardwareMap.get(Servo.class, "turret1");
         turret2 = hardwareMap.get(Servo.class, "turret2");
 
-//        hood = hardwareMap.get(CRServo.class, "hood");
-
         flower1 = hardwareMap.get(Servo.class, "flower1");
+        flower2 = hardwareMap.get(Servo.class, "flower2");
+        blocker = hardwareMap.get(Servo.class, "blocker");
+
+        // hood = hardwareMap.get(CRServo.class, "hood");
 
         // =========================
         // BRAKE BEHAVIOR
         // =========================
+
         Follower follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(70.75,70.75,0));
+        follower.setPose(new Pose(70.75, 70.75, 0));
+
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         shooterMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooter = new Shooter(hardwareMap,follower,true);
+
+        shooter = new Shooter(hardwareMap, follower, true);
 
         // =========================
         // MOTOR DIRECTIONS
@@ -107,19 +119,24 @@ public class BotTester extends LinearOpMode {
             // Motors
             intakeMotor.setPower(INTAKE_POWER);
             transferMotor.setPower(TRANSFER_POWER);
-//            shooterMotor1.setPower(shootermotorpower);
-//            shooterMotor2.setPower(shootermotorpower2);
+
+            // shooterMotor1.setPower(shootermotorpower);
+            // shooterMotor2.setPower(shootermotorpower2);
 
             shooter.spinToRpm(shooterRPM);
+
             // Turret Servos
             turret1.setPosition(TURRET_SERVO_POWER);
-//            turret2.setPosition(TURRET_SERVO_POWER);
 
             // Hood Servo
-//            hood.setPosition(HOOD_SERVO_POWER);
+            // hood.setPower(HOOD_SERVO_POWER);
 
             // Flower Servos
             flower1.setPosition(FLOWER_SERVO_POWER);
+            flower2.setPosition(FLOWER_SERVO_POWER);
+
+            // Blocker Servo
+            blocker.setPosition(BLOCKER_POSITION);
 
             // =========================
             // TELEMETRY
@@ -133,7 +150,9 @@ public class BotTester extends LinearOpMode {
 
             telemetry.addData("Turret Position", TURRET_SERVO_POWER);
             telemetry.addData("Hood Position", HOOD_SERVO_POWER);
-            telemetry.addData("Flower Position", FLOWER_SERVO_POWER);
+            telemetry.addData("Flower 1 Position", FLOWER_SERVO_POWER);
+            telemetry.addData("Flower 2 Position", FLOWER2_SERVO_POWER);
+            telemetry.addData("Blocker Position", BLOCKER_POSITION);
 
             telemetry.update();
         }

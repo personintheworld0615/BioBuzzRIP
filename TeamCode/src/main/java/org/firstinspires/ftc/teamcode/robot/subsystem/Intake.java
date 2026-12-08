@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.robot.subsystem;
 
-import static com.pedropathing.ivy.commands.Commands.instant;
-
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.behaviors.EndCondition;
@@ -15,55 +13,63 @@ public class Intake {
 
     private DcMotor intake;
     private DcMotor transfer;
+    private Servo blocker;
+
     private Gamepad driver;
     private Gamepad operator;
-    public static double transferIntake = 0.5;
 
+    public static double transferIntake = 0.7;
 
+    // Blocker servo positions
+    public static double blockerIntake = 0.0;
 
-    public Intake(HardwareMap hardwareMap , Gamepad gamepad1, Gamepad gamepad2) {
+    public Intake(HardwareMap hardwareMap, Gamepad gamepad1, Gamepad gamepad2) {
         intake = hardwareMap.get(DcMotor.class, "intakeMotor");
         transfer = hardwareMap.get(DcMotor.class, "transferMotor");
+        blocker = hardwareMap.get(Servo.class, "blocker");
+
         driver = gamepad1;
-        operator  = gamepad2;
+        operator = gamepad2;
+
         // Motor configuration
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-
-
-    public Command intake(){
+    public Command intake() {
         Command intakeballs = Command.build()
-                .setStart(()->{
+                .setStart(() -> {
                     intake.setPower(1);
                     transfer.setPower(transferIntake);
+                    blocker.setPosition(blockerIntake);
                 })
-                .setExecute(()->{
+                .setExecute(() -> {
                     intake.setPower(1);
                     transfer.setPower(transferIntake);
                 })
                 .setPriority(30)
-                .setDone(()-> operator.right_trigger<=0.5)
+                .setDone(() -> operator.right_trigger <= 0.5)
                 .setEnd(endCondition -> {
-                    if(endCondition == EndCondition.NATURALLY){
+                    if (endCondition == EndCondition.NATURALLY) {
                         stop();
                     }
                 })
                 .requiring(this);
-        return intakeballs;
 
+        return intakeballs;
     }
-    public Command reverse(){
+
+    public Command reverse() {
         Command reverse = Command.build()
-                .setStart(()->{
+                .setStart(() -> {
                     intake.setPower(-1);
                     transfer.setPower(-1);
                 })
-                .setExecute(()->{
-                    this.intake.setPower(-1);
+                .setExecute(() -> {
+                    intake.setPower(-1);
                     transfer.setPower(-1);
                 })
                 .setEnd(endCondition -> stop())
@@ -73,17 +79,23 @@ public class Intake {
         return reverse;
     }
 
-    public void stop(){
+    public void stop() {
         intake.setPower(0);
         transfer.setPower(0);
     }
-    public void setPowers(double intake, double transfer){
+
+    public void setPowers(double intake, double transfer) {
         this.intake.setPower(intake);
         this.transfer.setPower(transfer);
     }
 
-    public void setIntakePower(double pwr){this.intake.setPower(pwr);}
-    public void setTransferpower(double pwr){this.transfer.setPower(pwr);}
+    public void setIntakePower(double pwr) {
+        this.intake.setPower(pwr);
+    }
+
+    public void setTransferpower(double pwr) {
+        this.transfer.setPower(pwr);
+    }
 
     public String getTelemetry() {
         return "Intake power: " + intake.getPower() + "\n"
