@@ -16,10 +16,13 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
+
+import java.util.function.ObjLongConsumer;
 
 @Autonomous(name = "Red We Good Auto RUN")
 @Config
@@ -27,6 +30,7 @@ public class RedWeGood extends LinearOpMode {
 
     public static Follower follower;
     public static Robot robot;
+    public static Servo blocker;
 
     public static PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -43,7 +47,7 @@ public class RedWeGood extends LinearOpMode {
 
     // time spent sitting at each intake spot before driving off
     public static double gardenIntakeMs = 1000;
-    public static double maxspeed = 0.3;
+    public static double maxspeed = 0.4;
 
 
     public static Path goToGarden() {
@@ -79,8 +83,8 @@ public class RedWeGood extends LinearOpMode {
     public static Command runIntake() {
         return Command.build()
                 .setExecute(() -> {
-                    robot.intake.setPowers(1.0, 0.5);
-                    robot.shooter.setPower(-0.3);
+                    instant(()-> blocker.setPosition(0.6));
+                    robot.intake.setPowers(1.0, 1.0);
                 })
                 .setEnd(endCondition -> robot.intake.stop())
                 .requiring(robot.intake);
@@ -93,11 +97,6 @@ public class RedWeGood extends LinearOpMode {
     public static Command autoRoutine() {
         return sequential(
                 shoot(),
-                parallel(
-                     waitMs(1500),
-                        instant(()-> robot.shooter.setPower(-0.3))
-                ),
-
                 deadline(
                         sequential(
                                 follow(follower, goToGarden()),
@@ -120,7 +119,8 @@ public class RedWeGood extends LinearOpMode {
 
         follower = Constants.create(hardwareMap);
         robot = new Robot(hardwareMap, follower, gamepad1, gamepad2, true);
-
+        blocker = hardwareMap.get(Servo.class, "blocker");
+        blocker.setPosition(0.15);
         // Robot's constructor sets the pose to (72, 72, 0), so set the start pose after it
         follower.setPose(start);
         follower.update();

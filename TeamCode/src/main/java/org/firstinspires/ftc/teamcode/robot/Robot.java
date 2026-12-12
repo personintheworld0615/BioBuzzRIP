@@ -146,8 +146,7 @@ public class Robot {
                                 prepshootingtime.until(() ->
                                         shooter.isRPMGood() ||
                                                 operator.left_trigger <= 0.5
-                                ),
-                                waitMs(1000)
+                                )
                         ),
 
                         conditional(
@@ -216,15 +215,16 @@ public class Robot {
 
         Command prep = Command.build()
                 .setExecute(() -> {
-                    intake.setPowers(1.0, 0);
-                    shooter.spinToRpm(3300);
+                    blocker.setPosition(0.15);
+                    intake.setPowers(0, 0);
+                    shooter.spinToRpm(3200);
                 })
                 .requiring(intake, shooter);
 
         Command shoot = Command.build()
                 .setExecute(() -> {
                     intake.setPowers(1.0, 1.0);
-                    shooter.spinToRpm(3300);
+                    shooter.spinToRpm(3200);
                 })
                 .setEnd(endCondition -> {
                     intake.setPowers(0, 0);
