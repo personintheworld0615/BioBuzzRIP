@@ -1,7 +1,9 @@
 
 package org.firstinspires.ftc.teamcode.Opmodes.Testers;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -23,10 +25,10 @@ public class BotTester extends LinearOpMode {
     // =========================
 
     public static double INTAKE_POWER = 0.0;
+    public static double INTAKE_DOUBLE = 0.0;
+
     public static double TRANSFER_POWER = 0.0;
     public static double shooterRPM = 0.0;
-    public static double shootermotorpower = 0.0;
-    public static double shootermotorpower2 = 0.0;
 
     public static double TURRET_SERVO_POWER = 0.5;
     public static double HOOD_SERVO_POWER = 0.5;
@@ -62,6 +64,7 @@ public class BotTester extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+
 
         // =========================
         // HARDWARE MAPPING
@@ -99,26 +102,33 @@ public class BotTester extends LinearOpMode {
         // MOTOR DIRECTIONS
         // =========================
 
-        transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         shooterMotor1.setDirection(DcMotorSimple.Direction.FORWARD);
         shooterMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-
+        telemetry = new MultipleTelemetry(
+                telemetry,
+                FtcDashboard.getInstance().getTelemetry()
+        );
         telemetry.addLine("Bot Tester Initialized");
         telemetry.addLine("Waiting for start...");
         telemetry.update();
 
         waitForStart();
 
-        // =========================
-        // MAIN LOOP
-        // =========================
 
         while (opModeIsActive()) {
+            if(INTAKE_DOUBLE!=0){
+                intakeMotor.setPower(INTAKE_DOUBLE);
+                transferMotor.setPower(INTAKE_DOUBLE);
+
+            }else{
+                intakeMotor.setPower(INTAKE_POWER);
+                transferMotor.setPower(TRANSFER_POWER);
+            }
 
             // Motors
-            intakeMotor.setPower(INTAKE_POWER);
-            transferMotor.setPower(TRANSFER_POWER);
+
 
             // shooterMotor1.setPower(shootermotorpower);
             // shooterMotor2.setPower(shootermotorpower2);
@@ -127,6 +137,7 @@ public class BotTester extends LinearOpMode {
 
             // Turret Servos
             turret1.setPosition(TURRET_SERVO_POWER);
+            turret2.setPosition(TURRET_SERVO_POWER);
 
             // Hood Servo
             // hood.setPower(HOOD_SERVO_POWER);
@@ -136,23 +147,26 @@ public class BotTester extends LinearOpMode {
             flower2.setPosition(FLOWER_SERVO_POWER);
 
             // Blocker Servo
+//            blocker.setPosition(BLOCKER_POSITION);
             blocker.setPosition(BLOCKER_POSITION);
-
             // =========================
             // TELEMETRY
             // =========================
 
             telemetry.addData("Intake Power", INTAKE_POWER);
             telemetry.addData("Transfer Power", TRANSFER_POWER);
-            telemetry.addData("Shooter 1 rpm", shooterRPM);
+            telemetry.addData("Shooter 1 rpm", shooter.getRPM());
             telemetry.addData("Shooter 1 power", shooterMotor1.getPower());
             telemetry.addData("Shooter 2 power", shooterMotor2.getPower());
+            telemetry.addData("Blocker",BLOCKER_POSITION);
+            telemetry.addData("acc blocker posi",blocker.getPosition());
+
 
             telemetry.addData("Turret Position", TURRET_SERVO_POWER);
             telemetry.addData("Hood Position", HOOD_SERVO_POWER);
             telemetry.addData("Flower 1 Position", FLOWER_SERVO_POWER);
             telemetry.addData("Flower 2 Position", FLOWER2_SERVO_POWER);
-            telemetry.addData("Blocker Position", BLOCKER_POSITION);
+//            telemetry.addData("Blocker Position", BLOCKER_POSITION);
 
             telemetry.update();
         }

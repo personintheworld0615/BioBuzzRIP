@@ -8,10 +8,13 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
+import com.seattlesolvers.solverslib.util.InterpLUT;
 
 @Config
 public class Turret {
     Servo servo;
+    Servo servo1;
+
     Follower follower;
 
     Pose goal;
@@ -23,11 +26,12 @@ public class Turret {
     public static boolean SERVO_REVERSED = false;
     public static double AIM_TOLERANCE_DEG = 0.01;
 
-
+    InterpLUT lut;
     // YO YOU GOTTA PASS IN HARDWAREMAP
     public Turret(Follower follower, HardwareMap hw, boolean red) {
         this.follower = follower;
         servo = hw.get(Servo.class, "turret1");
+        servo1 = hw.get(Servo.class, "turret2");
 
         if (red) {
             topGoal = new Pose(58, 86);
@@ -36,6 +40,7 @@ public class Turret {
             topGoal = new Pose(90, 86);
             bottomGoal = new Pose(78, 55);
         }
+        lut = new InterpLUT();
         // add interpoelated lookup table its gonna make ti easier
 
     }
@@ -44,6 +49,8 @@ public class Turret {
         double error = getError();
         double ticks = errorToServo(error);
         servo.setPosition(ticks);
+        servo1.setPosition(ticks);
+
     }
 
     private double errorToServo(double error) {

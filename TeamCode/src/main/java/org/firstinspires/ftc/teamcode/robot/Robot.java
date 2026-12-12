@@ -41,7 +41,7 @@ public class Robot {
 
     // Blocker
     private Servo blocker;
-    public static double blockerShoot = 0.5;
+    public static double blockerShoot = 0.15;
 
     // Gamepads
     private Gamepad driver;
@@ -95,7 +95,10 @@ public class Robot {
     // Initialize all commands once
     private void initializeCommands() {
 
-        intakeCommand = intake.intake();
+        intakeCommand = parallel(
+                intake.intake(),
+                instant(()->blocker.setPosition(0.6))
+        );
 
         reverseCommand = intake.reverse()
                 .until(() -> operator.rightBumperWasReleased());
@@ -104,6 +107,7 @@ public class Robot {
                 turret.defaultCommand().until(() -> driver.rightBumperWasPressed()),
                 turret.aimCommand().until(() -> driver.rightBumperWasPressed())
         ));
+        turretCommand = loop(turretCommand);
 
         // Drivetrain
         drive = loop(infinite(
@@ -123,7 +127,7 @@ public class Robot {
 
         shoot = Command.build()
                 .setExecute(() -> {
-                    intake.setPowers(1.0, 1.0);
+                    intake.setPowers(0.8, 0.8);
                     shooter.spinToRpm();
                 })
                 .setDone(
@@ -158,16 +162,18 @@ public class Robot {
                                     shooter.stop();
                                 })
                         )
-                ),
-
-                turret.aimCommand()
-                        .until(() -> operator.left_trigger <= 0.5)
-                        .unless(() -> turretOff)
+                )
+//                turret.aimCommand()
+//                        .until(() -> operator.left_trigger <= 0.5)
+//                        .unless(() -> turretOff)
         );
     }
 
     // Handle gamepad inputs
     public void MainLoop() {
+        if(!Scheduler.isScheduled(turretCommand)){
+            Scheduler.schedule(turretCommand);
+        }
 
         // Drivetrain
         if (!Scheduler.isScheduled(drive)) {
@@ -183,10 +189,10 @@ public class Robot {
             Scheduler.schedule(reverseCommand);
         }
 
-        if (operator.dpadLeftWasPressed()) {
-            turretOff = !turretOff;
-            Scheduler.schedule(turret.defaultCommand());
-        }
+//        if (operator.dpadLeftWasPressed()) {
+//            turretOff = !turretOff;
+//            Scheduler.schedule(turret.defaultCommand());
+//        }
 
         if (operator.dpadDownWasPressed()) {
             shooter.offdecrease();

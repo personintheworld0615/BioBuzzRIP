@@ -37,6 +37,8 @@ public class RegressionTester extends LinearOpMode {
 
     private DcMotor intakeMotor;
     private DcMotor transferMotor;
+    private double intakedoublepower = 0.0;
+
 
     // =========================
     // SERVOS
@@ -83,9 +85,8 @@ public class RegressionTester extends LinearOpMode {
         // MOTOR DIRECTIONS
         // =========================
 
-        transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-//        hood.setDirection(DcMotorSimple.Direction.FORWARD);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addLine("Bot Tester Initialized");
         telemetry.addLine("Waiting for start...");
@@ -99,7 +100,11 @@ public class RegressionTester extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            if(intakedoublepower!=0){
+                intakeMotor.setPower(intakedoublepower);
+                transferMotor.setPower(intakedoublepower);
 
+            }
             // Motors
             intakeMotor.setPower(INTAKE_POWER);
             transferMotor.setPower(TRANSFER_POWER);
@@ -114,12 +119,12 @@ public class RegressionTester extends LinearOpMode {
 
             telemetry.addData("Intake Power", INTAKE_POWER);
             telemetry.addData("Transfer Power", TRANSFER_POWER);
-            telemetry.addData("Shooter  rpm", shooterRPM);
+            telemetry.addData("Target  rpm", shooterRPM);
             telemetry.addData("Robot Distance",shooter.getDitance());
             telemetry.addData("IMU HEading", follower.pose().heading());
             telemetry.update();
             realRPM = shooter.getRPM();
-            telemetry.addData("ahufa", realRPM);
+            telemetry.addData("Current RPM", realRPM);
         }
 
     }

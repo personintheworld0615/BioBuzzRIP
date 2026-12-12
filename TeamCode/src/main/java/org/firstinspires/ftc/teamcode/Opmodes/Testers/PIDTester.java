@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.teamcode.Util.Constants;
 import org.firstinspires.ftc.teamcode.Util.MyTelem;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
 
@@ -30,6 +31,8 @@ public class PIDTester extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        f = Constants.kF;
+        p = Constants.kP;
         MyTelem.init(telemetry);
 
         Shooter1 = hardwareMap.get(DcMotorEx.class, "Shooter1");
