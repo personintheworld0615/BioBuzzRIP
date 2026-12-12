@@ -36,9 +36,9 @@ public class RedWeGood extends LinearOpMode {
 
     public static Pose start = poseFactory.of(52.8345, 6.7338, 180);
     public static Pose gardenPoint = poseFactory.of(9, 6.4971, 180);
-    public static Pose shootingPoint = poseFactory.of(54.99, 130, 0);
-    public static Pose shootingPointCtrl1 = poseFactory.of(38.3716, 20.7982, 0);
-    public static Pose shootingPointCtrl2 = poseFactory.of(15.4713, 98.2886, 0);
+    public static Pose shootingPoint = poseFactory.of(52.84, 6.7330, 180);
+//    public static Pose shootingPointCtrl1 = poseFactory.of(38.3716, 20.7982, 0);
+//    public static Pose shootingPointCtrl2 = poseFactory.of(15.4713, 98.2886, 0);
     public static Pose flowerIntakePoint = poseFactory.of(46.4569, 125.994, 90);
     public static Pose flowerIntakePointCtrl1 = poseFactory.of(48.1417, 115.3172, 0);
     // backed off from the flower so the flower intake can go up without hitting it
@@ -59,7 +59,7 @@ public class RedWeGood extends LinearOpMode {
     }
 
     public static Path shootGarden() {
-        return Paths.curve(gardenPoint, shootingPointCtrl1, shootingPointCtrl2, shootingPoint).linear(gardenPoint, shootingPoint);
+        return Paths.curve(gardenPoint, shootingPoint).linear(gardenPoint, shootingPoint);
     }
 
     public static Path intakeFlower() {
