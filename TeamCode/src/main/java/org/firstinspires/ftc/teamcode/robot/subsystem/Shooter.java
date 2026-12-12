@@ -105,6 +105,9 @@ public class Shooter {
     public void offdecrease(){
         offset -=25;
     }
+    public void offreset(){
+        offset =0;
+    }
     public void spinToRpm() {
         double distance = getDitance();
         if(distance>1000){

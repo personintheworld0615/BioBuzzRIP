@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
 
 import static com.pedropathing.ivy.commands.Commands.*;
@@ -16,6 +17,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -27,24 +29,41 @@ public class BlueGoodAuto extends LinearOpMode {
 
     public static Follower follower;
     public static Robot robot;
+    public static Servo blocker;
 
     public static PoseFactory poseFactory = PoseFactory.degrees();
 
-    // RedBottomAuto poses rotated 180 degrees about the field center: (144 - x, 144 - y, heading + 180)
-    public static Pose start = poseFactory.of(141.5 - 52.8345, 141.5 - 6.7338, 0);
-    public static Pose gardenPoint = poseFactory.of(141.5 - 9, 141.5 - 6.4971, 0);
-    public static Pose shootingPoint = poseFactory.of(141.5 - 54.99, 141.5 - 130, 180);
-    public static Pose shootingPointCtrl1 = poseFactory.of(141.5 - 38.3716, 141.5 - 20.7982, 180);
-    public static Pose shootingPointCtrl2 = poseFactory.of(141.5 - 15.4713, 141.5 - 98.2886, 180);
-//    public static Pose flowerIntakePoint = poseFactory.of(141.5 - 46.4569, 141.5 - 125.994, 270);
-//    public static Pose flowerIntakePointCtrl1 = poseFactory.of(141.5 - 48.1417, 141.5 - 115.3172, 180);
-//
-//    // backed off from the flower so the flower intake can go up without hitting it
-//    public static Pose flowerBackupPoint = poseFactory.of(141.5 - 46.4569, 141.5 - 119.994, 270);
-    public static Pose endPoint = poseFactory.of(141.5 - 10.4114, 141.5 - 95.00, 180);
+    // 180-degree rotational mirror of RedWeGood
+    // xBlue = 141.5 - xRed
+    // yBlue = 141.5 - yRed
+    // headingBlue = headingRed + 180
 
-    public static double gardenIntakeMs = 1000;
-    public static double maxspeed = 0.3;
+    public static Pose start =
+            poseFactory.of(141.5 - 52.8345, 141.5 - 6.7338, 0);
+
+    public static Pose gardenPoint =
+            poseFactory.of(141.5 - 9, 141.5 - 6.4971, 0);
+
+    public static Pose shootingPoint =
+            poseFactory.of(141.5 - 52.84, 141.5 - 6.7330, 0);
+
+    public static Pose flowerIntakePoint =
+            poseFactory.of(141.5 - 46.4569, 141.5 - 125.994, 270);
+
+    public static Pose flowerIntakePointCtrl1 =
+            poseFactory.of(141.5 - 48.1417, 141.5 - 115.3172, 180);
+
+    // Backed off from the flower so the flower intake can go up
+    // without hitting it
+    public static Pose flowerBackupPoint =
+            poseFactory.of(141.5 - 46.4569, 141.5 - 119.994, 270);
+
+    public static Pose endPoint =
+            poseFactory.of(141.5 - 10.4114, 141.5 - 95.00, 180);
+
+    // Same settings as red
+    public static double gardenIntakeMs = 2000;
+    public static double maxspeed = 0.25;
 
     public static Path goToGarden() {
         return Paths.line(start, gardenPoint)
@@ -55,19 +74,39 @@ public class BlueGoodAuto extends LinearOpMode {
     }
 
     public static Path shootGarden() {
-        return Paths.curve(gardenPoint, shootingPointCtrl1, shootingPointCtrl2, shootingPoint).linear(gardenPoint, shootingPoint);
+        return Paths.line(gardenPoint, shootingPoint)
+                .linear(gardenPoint, shootingPoint);
     }
 
+    public static Path intakeFlower() {
+        return Paths.curve(
+                shootingPoint,
+                flowerIntakePointCtrl1,
+                flowerIntakePoint
+        ).linear(shootingPoint, flowerIntakePoint);
+    }
+
+    public static Path flowerBackup() {
+        return Paths.line(flowerIntakePoint, flowerBackupPoint)
+                .linear(flowerIntakePoint, flowerBackupPoint);
+    }
+
+    public static Path flowerToShoot() {
+        return Paths.line(flowerBackupPoint, shootingPoint)
+                .linear(flowerBackupPoint, shootingPoint);
+    }
 
     public static Path shootToLeave() {
-        return Paths.line(shootingPoint, endPoint).linear(shootingPoint, endPoint);
+        return Paths.line(shootingPoint, endPoint)
+                .linear(shootingPoint, endPoint);
     }
 
+    // Runs until its command group ends
     public static Command runIntake() {
         return Command.build()
                 .setExecute(() -> {
-                    robot.intake.setPowers(1.0, 0.5);
-                    robot.shooter.setPower(-0.3);
+                    blocker.setPosition(0.6);
+                    robot.intake.setPowers(1.0, 1.0);
                 })
                 .setEnd(endCondition -> robot.intake.stop())
                 .requiring(robot.intake);
@@ -80,10 +119,6 @@ public class BlueGoodAuto extends LinearOpMode {
     public static Command autoRoutine() {
         return sequential(
                 shoot(),
-                parallel(
-                        waitMs(1500),
-                        instant(()-> robot.shooter.setPower(-0.3))
-                ),
 
                 deadline(
                         sequential(
@@ -106,13 +141,25 @@ public class BlueGoodAuto extends LinearOpMode {
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
-        robot = new Robot(hardwareMap, follower, gamepad1, gamepad2, false);
 
-        // Robot's constructor sets the pose to (72, 72, 0), so set the start pose after it
+        robot = new Robot(
+                hardwareMap,
+                follower,
+                gamepad1,
+                gamepad2,
+                false
+        );
+
+        blocker = hardwareMap.get(Servo.class, "blocker");
+        blocker.setPosition(0.15);
+
+        // Set starting pose after Robot constructor
         follower.setPose(start);
         follower.update();
+
         Scheduler.schedule(robot.turret.aimCommand());
         Scheduler.execute();
+
         waitForStart();
 
         if (isStopRequested()) return;
@@ -120,10 +167,10 @@ public class BlueGoodAuto extends LinearOpMode {
         Scheduler.schedule(autoRoutine());
 
         while (opModeIsActive() && !isStopRequested()) {
-            follower.update();
             PoseStorage.mypose = follower.pose();
-            Scheduler.execute();
 
+            follower.update();
+            Scheduler.execute();
         }
     }
 }

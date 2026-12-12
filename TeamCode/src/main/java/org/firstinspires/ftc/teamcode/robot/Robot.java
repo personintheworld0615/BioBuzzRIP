@@ -196,6 +196,9 @@ public class Robot {
         if (operator.dpadDownWasPressed()) {
             shooter.offdecrease();
         }
+        if (operator.dpadLeftWasPressed()) {
+            shooter.offreset();
+        }
 
         if (driver.dpadUpWasPressed()) {
             follower.setPose(posereset);

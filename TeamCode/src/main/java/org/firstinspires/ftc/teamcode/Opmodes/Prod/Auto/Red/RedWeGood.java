@@ -59,7 +59,7 @@ public class RedWeGood extends LinearOpMode {
     }
 
     public static Path shootGarden() {
-        return Paths.curve(gardenPoint, shootingPoint).linear(gardenPoint, shootingPoint);
+        return Paths.line(gardenPoint, shootingPoint).linear(gardenPoint, shootingPoint);
     }
 
     public static Path intakeFlower() {
