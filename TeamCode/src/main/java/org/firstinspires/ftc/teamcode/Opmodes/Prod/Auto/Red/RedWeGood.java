@@ -46,8 +46,8 @@ public class RedWeGood extends LinearOpMode {
     public static Pose endPoint = poseFactory.of(10.4114, 95.00, 0);
 
     // time spent sitting at each intake spot before driving off
-    public static double gardenIntakeMs = 1000;
-    public static double maxspeed = 0.4;
+    public static double gardenIntakeMs = 2000;
+    public static double maxspeed = 0.25;
 
 
     public static Path goToGarden() {
@@ -83,7 +83,7 @@ public class RedWeGood extends LinearOpMode {
     public static Command runIntake() {
         return Command.build()
                 .setExecute(() -> {
-                    instant(()-> blocker.setPosition(0.6));
+                    blocker.setPosition(0.6);
                     robot.intake.setPowers(1.0, 1.0);
                 })
                 .setEnd(endCondition -> robot.intake.stop())

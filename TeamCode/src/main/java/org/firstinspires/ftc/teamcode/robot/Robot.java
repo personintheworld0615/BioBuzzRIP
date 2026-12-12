@@ -104,8 +104,8 @@ public class Robot {
                 .until(() -> operator.rightBumperWasReleased());
 
         turretCommand = loop(sequential(
-                turret.defaultCommand().until(() -> driver.rightBumperWasPressed()),
-                turret.aimCommand().until(() -> driver.rightBumperWasPressed())
+                turret.defaultCommand().until(() -> operator.leftBumperWasPressed()),
+                turret.aimCommand().until(() -> operator.leftBumperWasPressed())
         ));
         turretCommand = loop(turretCommand);
 
@@ -127,7 +127,7 @@ public class Robot {
 
         shoot = Command.build()
                 .setExecute(() -> {
-                    intake.setPowers(0.8, 0.8);
+                    intake.setPowers(1.0, 1.0);
                     shooter.spinToRpm();
                 })
                 .setDone(
@@ -234,7 +234,7 @@ public class Robot {
 
         return sequential(
                 race(
-                        prep.until(() -> shooter.isRPMGood(3200, 3400)),
+                        prep.until(() -> shooter.isRPMGood(3100, 3300)),
                         waitMs(1500)
                 ),
                 race(

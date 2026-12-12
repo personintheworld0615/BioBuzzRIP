@@ -132,7 +132,10 @@ public class Turret {
 
     public Command defaultCommand() {
         return Command.build()
-                .setExecute(() -> servo.setPosition(SERVO_CENTER))
+                .setExecute(() -> {
+                    servo.setPosition(SERVO_CENTER);
+                    servo1.setPosition(SERVO_CENTER);
+                })
                 .requiring(servo);
     }
 

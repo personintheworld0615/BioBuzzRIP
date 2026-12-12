@@ -18,7 +18,7 @@ public class Intake {
     private Gamepad driver;
     private Gamepad operator;
 
-    public static double transferIntake = 0;
+    public static double transferIntake = 1.0;
 
     // Blocker servo positions
 
