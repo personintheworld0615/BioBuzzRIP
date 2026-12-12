@@ -14,7 +14,6 @@ public class Intake {
 
     private DcMotor intake;
     private DcMotor transfer;
-    private Servo blocker;
 
     private Gamepad driver;
     private Gamepad operator;
@@ -22,12 +21,10 @@ public class Intake {
     public static double transferIntake = 0;
 
     // Blocker servo positions
-    public static double blockerIntake = 0.0;
 
     public Intake(HardwareMap hardwareMap, Gamepad gamepad1, Gamepad gamepad2) {
         intake = hardwareMap.get(DcMotor.class, "intakeMotor");
         transfer = hardwareMap.get(DcMotor.class, "transferMotor");
-        blocker = hardwareMap.get(Servo.class, "blocker");
 
         driver = gamepad1;
         operator = gamepad2;
@@ -46,7 +43,6 @@ public class Intake {
                 .setStart(() -> {
                     intake.setPower(1);
                     transfer.setPower(transferIntake);
-                    blocker.setPosition(blockerIntake);
                 })
                 .setExecute(() -> {
                     intake.setPower(1);
