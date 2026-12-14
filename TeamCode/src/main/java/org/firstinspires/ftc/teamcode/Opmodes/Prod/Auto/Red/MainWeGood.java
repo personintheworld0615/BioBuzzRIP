@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -22,11 +21,9 @@ import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-import java.util.function.ObjLongConsumer;
-
-@Autonomous(name = "Red We Good Auto RUN")
+@Autonomous(name = "Main Tip Up auto")
 @Config
-public class RedWeGood extends LinearOpMode {
+public class MainWeGood extends LinearOpMode {
 
     public static Follower follower;
     public static Robot robot;
@@ -43,7 +40,7 @@ public class RedWeGood extends LinearOpMode {
     public static Pose flowerIntakePointCtrl1 = poseFactory.of(48.1417, 115.3172, 0);
     // backed off from the flower so the flower intake can go up without hitting it
     public static Pose flowerBackupPoint = poseFactory.of(46.4569, 119.994, 90);
-    public static Pose endPoint = poseFactory.of(10.4114, 95.00, 0);
+    public static Pose endPoint = poseFactory.of(13, 95.00, 180);
 
     // time spent sitting at each intake spot before driving off
     public static double gardenIntakeMs = 2000;

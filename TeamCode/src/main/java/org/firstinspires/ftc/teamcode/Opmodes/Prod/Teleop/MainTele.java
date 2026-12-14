@@ -9,21 +9,21 @@ import org.firstinspires.ftc.teamcode.Util.MyTelem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@TeleOp(name = "Teleop REAL BLUE", group = "Competition")
-public class TeleopBlue extends LinearOpMode {
+@TeleOp(name = "Main Tele", group = "Competition")
+public class MainTele extends LinearOpMode {
 
-        @Override
-        public void runOpMode() throws InterruptedException {
-            Follower follower = Constants.create(hardwareMap);
+    @Override
+    public void runOpMode() throws InterruptedException {
+        Follower follower = Constants.create(hardwareMap);
 
         Robot robot = new Robot(
                 hardwareMap,
                 follower,
                 gamepad1,
                 gamepad2,
-                false
+                true
         );
-            Scheduler.reset();
+        Scheduler.reset();
 
         MyTelem.init(telemetry);
         MyTelem.addLine("Ready");

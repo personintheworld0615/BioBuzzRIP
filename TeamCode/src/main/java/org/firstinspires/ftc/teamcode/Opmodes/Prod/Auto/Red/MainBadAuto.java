@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Blue;
+package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -20,18 +20,20 @@ import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@Autonomous(name = "Blue When We Bad RUN")
+@Autonomous(name = "Main Tip down auto")
 @Config
-public class BlueweBadTeam extends LinearOpMode {
+public class MainBadAuto extends LinearOpMode {
 
     public static Follower follower;
     public static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public static final Pose start = poseFactory.of(77.21493552679883, 5.262300959067547, 90);
-    public static final Pose end = poseFactory.of(132, 26.04, 90);
-    public static final Pose control = poseFactory.of(87.2, 27.72, 90);
+//    public static final Pose start = poseFactory.of(57.92517547723936, 135.09235761288545, 270);
+//    public static final Pose end = poseFactory.of(14.48, 111.87, 270);
+//    public static final Pose control = poseFactory.of(69.52, 101.12, 270);
 
-
+    public static final Pose start = poseFactory.of(57.5, 135.57197595447872, 270);
+    public static final Pose end = poseFactory.of(8.78, 116.89, 270);
+    public static final Pose control = poseFactory.of(69.52, 103.81, 270);
     public static Robot robot;
 
     public static Path path1() {
@@ -39,12 +41,11 @@ public class BlueweBadTeam extends LinearOpMode {
                 .linear(start,end );
     }
 
-
     public static Command autoRoutine() {
         return sequential(
-
-                waitMs(15000),
-shoot(),                   waitMs(5000),
+                waitMs(10000),
+                shoot(),
+                waitMs(8000),
                 follow(follower, path1())
 
         );
@@ -59,21 +60,20 @@ shoot(),                   waitMs(5000),
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
+        robot = new Robot(hardwareMap,follower,gamepad1,gamepad2,true);
         follower.setPose(start);
         follower.update();
-        robot = new Robot(hardwareMap,follower,gamepad1,gamepad2,false);
         waitForStart();
 
         if (isStopRequested()) return;
 
+        Scheduler.schedule(robot.turret.defaultCommand());
         Scheduler.schedule(autoRoutine());
-        Scheduler.schedule(robot.turret.aimCommand());
 
         while (opModeIsActive() && !isStopRequested()) {
             Scheduler.execute();
             follower.update();
             PoseStorage.mypose = follower.pose();
-
         }
     }
 }

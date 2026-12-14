@@ -24,7 +24,7 @@ public class TurretTester extends LinearOpMode {
         follower.setPose(new Pose(70.75,70.75,0));
 
         // Initialize turret
-        Turret turret = new Turret(follower, hardwareMap, red);
+        Turret turret = new Turret(follower, hardwareMap);
         Drivetrain drivetrain = new Drivetrain(hardwareMap,follower);
         // Driver Station + Dashboard telemetry
         telemetry = new MultipleTelemetry(

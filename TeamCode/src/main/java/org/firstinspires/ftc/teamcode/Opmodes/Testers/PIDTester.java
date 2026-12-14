@@ -42,6 +42,7 @@ public class PIDTester extends LinearOpMode {
         outtake = new Shooter(hardwareMap,null,true);
         Shooter1.setDirection(DcMotorSimple.Direction.FORWARD);
         Shooter2.setDirection(DcMotorSimple.Direction.REVERSE);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         MyTelem.addData("INIT", 0);
         MyTelem.update();

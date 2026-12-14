@@ -86,7 +86,7 @@ public class Robot {
 
         shooter = new Shooter(hardwareMap, follower, red);
         intake = new Intake(hardwareMap, driver, operator);
-        turret = new Turret(follower, hardwareMap, red);
+        turret = new Turret(follower, hardwareMap);
         drivetrain = new Drivetrain(hardwareMap, this.follower);
 
         initializeCommands();
@@ -120,7 +120,7 @@ public class Robot {
                 })
                 .setExecute(() -> {
                     intake.setPowers(0, 0);
-                    shooter.spinToRpm();
+                    shooter.spinToRpm(false);
                 })
                 .setPriority(50)
                 .requiring(intake, shooter);
@@ -128,7 +128,7 @@ public class Robot {
         shoot = Command.build()
                 .setExecute(() -> {
                     intake.setPowers(1.0, 1.0);
-                    shooter.spinToRpm();
+                    shooter.spinToRpm(true);
                 })
                 .setDone(
                         () -> operator.left_trigger <= 0.5

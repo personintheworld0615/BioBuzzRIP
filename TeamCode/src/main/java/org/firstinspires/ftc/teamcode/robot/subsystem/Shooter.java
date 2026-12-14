@@ -8,12 +8,14 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
-import org.firstinspires.ftc.teamcode.Util.PIDFController;
+
 import org.firstinspires.ftc.teamcode.Util.Constants;
 
 public class Shooter {
@@ -112,13 +114,42 @@ public class Shooter {
         double distance = getDitance();
         if(distance>1000){
             this.targetRPM = 3200;
-            return;
         }else{
             this.targetRPM = lut.get(distance)+offset;
         }
         double currRPM = getRPM();
 
 
+        // PID feedback
+        double pidPower = pidfController.calculate(currRPM, targetRPM);
+
+        double power = Range.clip(pidPower , 0, 1);
+
+        double currRPM2 = getRPM2();
+
+        double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
+
+        double power2 = Range.clip(pidPower2, 0, 1);
+        Shooter.setPower(power);
+        Shooter2.setPower(power2);
+
+
+    }
+    public void spinToRpm(boolean intakerunning) {
+        double distance = getDitance();
+        if(distance>1000){
+            this.targetRPM = 3200;
+        }else{
+            this.targetRPM = lut.get(distance)+offset;
+        }
+        double currRPM = getRPM();
+
+        if(intakerunning){
+            pidfController.setF(0.00018);
+        }else{
+            pidfController.setF(0.00019);
+
+        }
         // PID feedback
         double pidPower = pidfController.calculate(currRPM, targetRPM);
 
@@ -141,6 +172,30 @@ public class Shooter {
     public boolean isRPMGood(double low, double high){
         return (getRPM()>=low&&getRPM()<=high);
     }
+    public void spinToRpm(double targetRPM,boolean intakerunning) {
+        double currRPM = getRPM();
+        this.targetRPM = targetRPM;
+        if(intakerunning){
+            pidfController.setF(0.00018);
+        }else{
+            pidfController.setF(0.00019);
+
+        }
+        // PID feedback
+        double pidPower = pidfController.calculate(currRPM, targetRPM);
+
+        double power = Range.clip(pidPower , 0, 1);
+
+        double currRPM2 = getRPM2();
+
+        double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
+
+        double power2 = Range.clip(pidPower2, 0, 1);
+        Shooter.setPower(power);
+        Shooter2.setPower(power2);
+
+
+    }
     public void spinToRpm(double targetRPM) {
         double currRPM = getRPM();
         this.targetRPM = targetRPM;
@@ -156,17 +211,6 @@ public class Shooter {
         double power2 = Range.clip(pidPower2, 0, 1);
         Shooter.setPower(power);
         Shooter2.setPower(power2);
-
-        // Run This Shit
-
-//        if(currRPM < targetRPM){
-//            Shooter.setPower(1);
-//            Shooter2.setPower(0);
-//
-//        } if (currRPM > targetRPM) {
-//            Shooter.setPower(0);
-//            Shooter2.setPower(0);
-//        }
 
 
     }
@@ -190,7 +234,7 @@ public class Shooter {
 
 
     public void setPIDFConstants(double kp, double ki, double kd, double kf){
-        pidfController.setCoefficients(kp,ki,kd,kf);
+        pidfController.setCoefficients(new PIDFCoefficients(kp,ki,kd,kf));
     }
 
     public boolean atSpeed(double low, double high) {

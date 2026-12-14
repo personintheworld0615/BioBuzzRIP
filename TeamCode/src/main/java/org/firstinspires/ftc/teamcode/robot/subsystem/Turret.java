@@ -28,18 +28,13 @@ public class Turret {
 
     InterpLUT lut;
     // YO YOU GOTTA PASS IN HARDWAREMAP
-    public Turret(Follower follower, HardwareMap hw, boolean red) {
+    public Turret(Follower follower, HardwareMap hw) {
         this.follower = follower;
         servo = hw.get(Servo.class, "turret1");
         servo1 = hw.get(Servo.class, "turret2");
 
-        if (red) {
-            topGoal = new Pose(58, 86);
-            bottomGoal = new Pose(58, 55);
-        } else {
-            topGoal = new Pose(90, 86);
-            bottomGoal = new Pose(78, 55);
-        }
+        topGoal = new Pose(58, 87);
+        bottomGoal = new Pose(58, 55);
         lut = new InterpLUT();
         // add interpoelated lookup table its gonna make ti easier
 
@@ -116,12 +111,39 @@ public class Turret {
 
         return radtoDegrees(Math.atan2(diffY, diffX));
     }
-    public boolean isAimed() {
-        double error = getError();
-        double ticks = errorToServo(error);
-        return Math.abs(ticks-servo.getPosition()) <= AIM_TOLERANCE_DEG;
-    }
 
+    public void targetToGoal(double goalXOffset) {
+
+        Pose currentPose = follower.pose();
+
+        Pose goal = currentPose.y() > 70
+                ? topGoal
+                : bottomGoal;
+
+        // Adjust the goal's X coordinate
+        double adjustedGoalX = goal.x() + goalXOffset;
+
+        double diffX = adjustedGoalX - currentPose.x();
+        double diffY = goal.y() - currentPose.y();
+
+        double requiredAngle = Math.toDegrees(
+                Math.atan2(diffY, diffX)
+        );
+
+        if (requiredAngle < 0) {
+            requiredAngle += 360;
+        }
+
+        double error = requiredAngle - currentPose.heading();
+
+        while (error > 180) error -= 360;
+        while (error < -180) error += 360;
+
+        double servoPosition = errorToServo(error);
+
+        servo1.setPosition(servoPosition);
+        servo.setPosition(servoPosition);
+    }
 
 
     public Command aimCommand() {

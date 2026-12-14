@@ -67,7 +67,6 @@ public class RegressionTester extends LinearOpMode {
         transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         turret1 = hardwareMap.get(Servo.class, "turret1");
 
-//        hood = hardwareMap.get(CRServo.class, "hood");
 
         flower1 = hardwareMap.get(Servo.class, "flower1");
 
@@ -79,14 +78,13 @@ public class RegressionTester extends LinearOpMode {
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         shooter = new Shooter(hardwareMap,follower,false);
-        Turret turret = new Turret(follower,hardwareMap,false);
+        Turret turret = new Turret(follower,hardwareMap);
 
         // =========================
         // MOTOR DIRECTIONS
         // =========================
 
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addLine("Bot Tester Initialized");
         telemetry.addLine("Waiting for start...");
