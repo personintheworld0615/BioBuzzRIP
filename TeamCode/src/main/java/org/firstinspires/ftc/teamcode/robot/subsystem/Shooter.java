@@ -167,7 +167,7 @@ public class Shooter {
     }
 
     public boolean isRPMGood(){
-        return (getRPM()>= targetRPM-200) && (getRPM()<= targetRPM+200) && (getRPM2()>= targetRPM-200) && (getRPM2()<= targetRPM+200);
+        return (getRPM()>= targetRPM-75) && (getRPM()<= targetRPM+75) && (getRPM2()>= targetRPM-75) && (getRPM2()<= targetRPM+75);
     }
     public boolean isRPMGood(double low, double high){
         return (getRPM()>=low&&getRPM()<=high);

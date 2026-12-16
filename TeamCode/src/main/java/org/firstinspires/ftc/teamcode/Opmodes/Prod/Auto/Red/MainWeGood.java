@@ -1,8 +1,11 @@
+
 package org.firstinspires.ftc.teamcode.Opmodes.Prod.Auto.Red;
 
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -32,51 +35,58 @@ public class MainWeGood extends LinearOpMode {
     public static PoseFactory poseFactory = PoseFactory.degrees();
 
     public static Pose start = poseFactory.of(52.8345, 6.7338, 180);
-    public static Pose gardenPoint = poseFactory.of(9, 6.4971, 180);
-    public static Pose shootingPoint = poseFactory.of(52.84, 6.7330, 180);
-//    public static Pose shootingPointCtrl1 = poseFactory.of(38.3716, 20.7982, 0);
-//    public static Pose shootingPointCtrl2 = poseFactory.of(15.4713, 98.2886, 0);
+    public static Pose gardenPoint = poseFactory.of(7, 6.4971, 180);
+    public static Pose shootingPoint = poseFactory.of(55, 130, 0);
+    public static Pose shootingPointCtrl1 = poseFactory.of(38.3716, 20.7982, 0);
+    public static Pose shootingPointCtrl2 = poseFactory.of(15.4713, 98.2886, 0);
     public static Pose flowerIntakePoint = poseFactory.of(46.4569, 125.994, 90);
     public static Pose flowerIntakePointCtrl1 = poseFactory.of(48.1417, 115.3172, 0);
-    // backed off from the flower so the flower intake can go up without hitting it
     public static Pose flowerBackupPoint = poseFactory.of(46.4569, 119.994, 90);
     public static Pose endPoint = poseFactory.of(13, 95.00, 180);
 
-    // time spent sitting at each intake spot before driving off
     public static double gardenIntakeMs = 2000;
-    public static double maxspeed = 0.25;
+    public static double maxspeed = 0.35;
 
+    public static boolean gardenReached95 = false;
 
     public static Path goToGarden() {
         return Paths.line(start, gardenPoint)
                 .linear(start, gardenPoint)
-                .with(
-                        Constants.foresightConfig.maxPathSpeed.at(maxspeed)
-                );
+                .with(Constants.foresightConfig.maxPathSpeed.at(maxspeed));
     }
 
     public static Path shootGarden() {
-        return Paths.line(gardenPoint, shootingPoint).linear(gardenPoint, shootingPoint);
+        return Paths.curve(
+                gardenPoint,
+                shootingPoint,
+                shootingPointCtrl1,
+                shootingPointCtrl2
+        ).linear(gardenPoint, shootingPoint);
     }
 
     public static Path intakeFlower() {
-        return Paths.curve(shootingPoint, flowerIntakePointCtrl1, flowerIntakePoint).linear(shootingPoint, flowerIntakePoint);
+        return Paths.curve(
+                shootingPoint,
+                flowerIntakePointCtrl1,
+                flowerIntakePoint
+        ).linear(shootingPoint, flowerIntakePoint);
     }
 
     public static Path flowerBackup() {
-        return Paths.line(flowerIntakePoint, flowerBackupPoint).linear(flowerIntakePoint, flowerBackupPoint);
+        return Paths.line(flowerIntakePoint, flowerBackupPoint)
+                .linear(flowerIntakePoint, flowerBackupPoint);
     }
 
     public static Path flowerToShoot() {
-        return Paths.line(flowerBackupPoint, shootingPoint).linear(flowerBackupPoint, shootingPoint);
+        return Paths.line(flowerBackupPoint, shootingPoint)
+                .linear(flowerBackupPoint, shootingPoint);
     }
 
     public static Path shootToLeave() {
-        return Paths.line(shootingPoint, endPoint).linear(shootingPoint, endPoint);
+        return Paths.line(shootingPoint, endPoint)
+                .linear(shootingPoint, endPoint);
     }
 
-    // intake.intake() ends as soon as the operator trigger is released, so in auto
-    // it would stop instantly. This one runs until whatever group it's in ends it.
     public static Command runIntake() {
         return Command.build()
                 .setExecute(() -> {
@@ -87,53 +97,111 @@ public class MainWeGood extends LinearOpMode {
                 .requiring(robot.intake);
     }
 
+    // Aim for 500ms before shooting.
+    // Continue aiming throughout the shooting sequence.
     public static Command shoot() {
-        return robot.autonShootSequence(true);
+        return sequential(
+
+                deadline(
+                        waitMs(500),
+                        robot.turret.aimCommand()
+                ),
+
+                deadline(
+                        robot.autonShootSequence(true),
+                        robot.turret.aimCommand()
+                )
+        );
+    }
+
+    // Path automatically ends when:
+    // 1. The path finishes normally.
+    // 2. 10 seconds pass.
+    public static Command followWithTimeout(Path path) {
+        return race(
+                waitMs(10000),
+                follow(follower, path)
+        );
     }
 
     public static Command autoRoutine() {
+
+        gardenReached95 = false;
+
         return sequential(
+
+                // Initial shooting
                 shoot(),
+
+                // Garden intake
                 deadline(
                         sequential(
-                                follow(follower, goToGarden()),
-                                waitMs(gardenIntakeMs)
+
+                                // Follow garden path until 95% or 10 seconds.
+                                race(
+                                        waitMs(10000),
+
+                                        follow(follower, goToGarden())
+                                                .until(() -> {
+                                                    if (follower.completion() >= 0.95) {
+                                                        gardenReached95 = true;
+                                                        return true;
+                                                    }
+                                                    return false;
+                                                })
+                                ),
+
+                                // Only wait 3 seconds if 95% was reached.
+                                conditional(
+                                        () -> gardenReached95,
+                                        waitMs(gardenIntakeMs),
+                                        instant(() -> {})
+                                )
                         ),
+
                         runIntake()
                 ),
 
-                follow(follower, shootGarden()),
+                // Return to shooting position (10s failsafe)
+                followWithTimeout(shootGarden()),
 
+                // Shoot again
                 shoot(),
 
-                follow(follower, shootToLeave())
+                // Leave (10s failsafe)
+                followWithTimeout(shootToLeave())
         );
     }
 
     @Override
     public void runOpMode() {
+
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
         robot = new Robot(hardwareMap, follower, gamepad1, gamepad2, true);
+
         blocker = hardwareMap.get(Servo.class, "blocker");
         blocker.setPosition(0.15);
-        // Robot's constructor sets the pose to (72, 72, 0), so set the start pose after it
+
         follower.setPose(start);
         follower.update();
-        Scheduler.schedule(robot.turret.aimCommand());
-        Scheduler.execute();
+
         waitForStart();
 
         if (isStopRequested()) return;
 
+        // Turret stays centered whenever it isn't aiming.
+        Scheduler.schedule(robot.turret.defaultCommand());
+
         Scheduler.schedule(autoRoutine());
 
         while (opModeIsActive() && !isStopRequested()) {
+
             PoseStorage.mypose = follower.pose();
+
             follower.update();
             Scheduler.execute();
-
         }
     }
 }

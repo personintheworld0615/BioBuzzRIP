@@ -10,8 +10,6 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -23,7 +21,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.Util.MyTelem;
 import org.firstinspires.ftc.teamcode.Util.PoseStorage;
-import org.firstinspires.ftc.teamcode.robot.subsystem.ColorSensor;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
@@ -49,7 +46,7 @@ public class Robot {
 
     // Commands
     private Command intakeCommand;
-    private Command reverseCommand;
+    private Command intakemore;
 
     private Command turretCommand;
     private Command drive;
@@ -100,8 +97,7 @@ public class Robot {
                 instant(()->blocker.setPosition(0.6))
         );
 
-        reverseCommand = intake.reverse()
-                .until(() -> operator.rightBumperWasReleased());
+        intakemore = intake.intakemore();
 
         turretCommand = loop(sequential(
                 turret.defaultCommand().until(() -> operator.leftBumperWasPressed()),
@@ -185,7 +181,7 @@ public class Robot {
         }
 
         if (operator.rightBumperWasPressed()) {
-            Scheduler.schedule(reverseCommand);
+            Scheduler.schedule(intakemore);
         }
 
 //        if (operator.dpadLeftWasPressed()) {

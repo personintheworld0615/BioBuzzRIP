@@ -39,7 +39,8 @@ public class Intake {
     }
 
     public Command intake() {
-        Command intakeballs = Command.build()
+
+        return Command.build()
                 .setStart(() -> {
                     intake.setPower(1);
                     transfer.setPower(transferIntake);
@@ -56,8 +57,26 @@ public class Intake {
                     }
                 })
                 .requiring(this);
+    }
+    public Command intakemore() {
 
-        return intakeballs;
+        return Command.build()
+                .setStart(() -> {
+                    intake.setPower(1);
+                    transfer.setPower(0);
+                })
+                .setExecute(() -> {
+                    intake.setPower(1);
+                    transfer.setPower(0);
+                })
+                .setPriority(30)
+                .setDone(() -> operator.rightBumperWasReleased())
+                .setEnd(endCondition -> {
+                    if (endCondition == EndCondition.NATURALLY) {
+                        stop();
+                    }
+                })
+                .requiring(this);
     }
 
     public Command reverse() {
