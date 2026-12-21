@@ -54,6 +54,9 @@ public class Robot {
     private Command prepshootingtime;
     private Command shoot;
     private Command shooterStuff;
+    // Add near blockerShoot at the top of Robot.java:
+    public static int SPINUP_TIMEOUT_MS = 2500;
+
 
     private boolean turretOff = false;
     private Pose posereset;
@@ -138,11 +141,12 @@ public class Robot {
 
         shooterStuff = deadline(
                 sequential(
-                        parallel(
+                        race(
                                 prepshootingtime.until(() ->
                                         shooter.isRPMGood() ||
                                                 operator.left_trigger <= 0.5
-                                )
+                                ),
+                                waitMs(SPINUP_TIMEOUT_MS) // Safety timeout: never freeze if RPM hovers just outside the window
                         ),
 
                         conditional(
@@ -158,10 +162,12 @@ public class Robot {
                                 })
                         )
                 )
+        );
+
 //                turret.aimCommand()
 //                        .until(() -> operator.left_trigger <= 0.5)
 //                        .unless(() -> turretOff)
-        );
+
     }
 
     // Handle gamepad inputs

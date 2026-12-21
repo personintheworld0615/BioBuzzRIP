@@ -176,9 +176,9 @@ public class Shooter {
         double currRPM = getRPM();
         this.targetRPM = targetRPM;
         if(intakerunning){
-            pidfController.setF(0.00018);
-        }else{
             pidfController.setF(0.00019);
+        }else{
+            pidfController.setF(0.00018);
 
         }
         // PID feedback

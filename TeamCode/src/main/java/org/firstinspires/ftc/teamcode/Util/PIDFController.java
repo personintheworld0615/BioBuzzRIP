@@ -100,6 +100,48 @@ public class PIDFController {
         timer.reset();
     }
 
+    public double calculateUnclipped(double currentRPM, double targetRPM) {
+
+        double dt = timer.seconds();
+        timer.reset();
+
+        if (dt <= 0 || dt > 0.1) {
+            dt = 0.02;
+        }
+
+        if (Math.abs(targetRPM - lastTarget) > 100) {
+            integral = 0;
+        }
+
+        lastTarget = targetRPM;
+
+        double error = targetRPM - currentRPM;
+
+        double p = kP * error;
+        double f = kF * targetRPM;
+
+        double candidateIntegral =
+                integral + kI * error * dt;
+
+        candidateIntegral = Range.clip(
+                candidateIntegral,
+                -maxIntegral,
+                maxIntegral
+        );
+
+        double candidateOutput =
+                p + f + candidateIntegral;
+
+        if (!((candidateOutput > 1 && error > 0) ||
+                (candidateOutput < 0 && error < 0))) {
+
+            integral = candidateIntegral;
+        }
+
+        return p + f + integral;
+    }
+
+
     public double getIntegral() {
         return integral;
     }
