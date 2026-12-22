@@ -1,273 +1,199 @@
+
 package org.firstinspires.ftc.teamcode.robot.subsystem;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
-import com.seattlesolvers.solverslib.controller.PIDFController;
-import com.seattlesolvers.solverslib.util.InterpLUT;
-
 
 import org.firstinspires.ftc.teamcode.Util.Constants;
+import org.firstinspires.ftc.teamcode.Util.PIDFController;
 
+@Config
 public class Shooter {
 
-    // =======================
-    //  Hardware
-    // =======================
+    // Dashboard tuning
+    public static double TARGET_RPM = 3200;
 
-    public DcMotorEx Shooter;
-    public DcMotorEx Shooter2;
-    public Servo linkage;
-    public Follower follower;
+    public static boolean USE_BANG_BANG = true;
+    public static double BANG_BANG_THRESHOLD = 200;
 
+    public static double RPM_TOLERANCE = 75;
 
+    private final DcMotorEx shooter1;
+    private final DcMotorEx shooter2;
 
-    // One controller per motor: each keeps its own integral and last error.
-    private PIDFController pidfController;
-    private final ElapsedTime timer = new ElapsedTime();
+    private final Follower follower;
+    private final boolean redAlliance;
 
-    double targetRPM = 0;
+    private final PIDFController pidf;
 
-    InterpLUT lut;
-    Pose topGoal;
-    Pose bottomGoal;
-    int offset = 0;
+    private double targetRPM = 0;
+    private double rpmOffset = 0;
 
+    private final Pose redTopGoal = new Pose(58, 86);
+    private final Pose redBottomGoal = new Pose(58, 55);
 
+    private final Pose blueTopGoal = new Pose(82, 86);
+    private final Pose blueBottomGoal = new Pose(82, 55);
 
-    public Shooter(HardwareMap hm, Follower follower, boolean red) {
+    public Shooter(
+            HardwareMap hardwareMap,
+            Follower follower,
+            boolean redAlliance
+    ) {
         this.follower = follower;
+        this.redAlliance = redAlliance;
 
-        if (red) {
-            topGoal = new Pose(58, 86);
-            bottomGoal = new Pose(58, 55);
-        } else {
-            topGoal = new Pose(82, 86);
-            bottomGoal = new Pose(82, 55);
-        }
+        shooter1 = hardwareMap.get(DcMotorEx.class, "Shooter1");
+        shooter2 = hardwareMap.get(DcMotorEx.class, "Shooter2");
 
-        lut = new InterpLUT();
-        lut.add(0, 3200);
+        shooter1.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooter2.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        lut.add(36, 3200);
-        lut.add(48, 3200);//3300
-        lut.add(52, 3200);//3300
-        lut.add(10000000,3200);//3400
+        shooter1.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        shooter2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        //yo where tf did you pull these vlaues from????
+        shooter1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        lut.createLUT();
+        shooter1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        shooter2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
-        pidfController = new PIDFController(
-                Constants.kP, Constants.kI, Constants.kD, Constants.kF
-        );
-
-
-        Shooter = hm.get(DcMotorEx.class, "Shooter1");
-        Shooter2 = hm.get(DcMotorEx.class, "Shooter2");
-
-        Shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        Shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-        Shooter2.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        Shooter2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-        Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        Shooter2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-
-        Shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-        Shooter2.setDirection(DcMotorSimple.Direction.REVERSE);
-//        linkage = hm.get(Servo.class, "Linkage");
-//        linkage.setPosition(0.5);
+        pidf = new PIDFController(Constants.kP, Constants.kF);
     }
 
-    // =======================
-    //  Shooter RPM Functions
-    // =======================
+    // ---------------- RPM ----------------
 
     public double getRPM() {
-        return Math.abs(Shooter.getVelocity() * 2.14);
+        return Math.abs(shooter1.getVelocity() * 2.14);
     }
 
     public double getRPM2() {
-        return Math.abs(Shooter2.getVelocity()*2.14);
-    }
-    public void offincrease(){
-        offset +=25;
-    }
-    public void offdecrease(){
-        offset -=25;
-    }
-    public void offreset(){
-        offset =0;
-    }
-    public void spinToRpm() {
-        double distance = getDitance();
-        if(distance>1000){
-            this.targetRPM = 3200;
-        }else{
-            this.targetRPM = lut.get(distance)+offset;
-        }
-        double currRPM = getRPM();
-
-
-        // PID feedback
-        double pidPower = pidfController.calculate(currRPM, targetRPM);
-
-        double power = Range.clip(pidPower , 0, 1);
-
-        double currRPM2 = getRPM2();
-
-        double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
-
-        double power2 = Range.clip(pidPower2, 0, 1);
-        Shooter.setPower(power);
-        Shooter2.setPower(power2);
-
-
-    }
-    public void spinToRpm(boolean intakerunning) {
-        double distance = getDitance();
-        if(distance>1000){
-            this.targetRPM = 3200;
-        }else{
-            this.targetRPM = lut.get(distance)+offset;
-        }
-        double currRPM = getRPM();
-
-        if(intakerunning){
-            pidfController.setF(0.00018);
-        }else{
-            pidfController.setF(0.00019);
-
-        }
-        // PID feedback
-        double pidPower = pidfController.calculate(currRPM, targetRPM);
-
-        double power = Range.clip(pidPower , 0, 1);
-
-        double currRPM2 = getRPM2();
-
-        double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
-
-        double power2 = Range.clip(pidPower2, 0, 1);
-        Shooter.setPower(power);
-        Shooter2.setPower(power2);
-
-
+        return Math.abs(shooter2.getVelocity() * 2.14);
     }
 
-    public boolean isRPMGood(){
-        return (getRPM()>= targetRPM-75) && (getRPM()<= targetRPM+75) && (getRPM2()>= targetRPM-75) && (getRPM2()<= targetRPM+75);
-    }
-    public boolean isRPMGood(double low, double high){
-        return (getRPM()>=low&&getRPM()<=high);
-    }
-    public void spinToRpm(double targetRPM,boolean intakerunning) {
-        double currRPM = getRPM();
-        this.targetRPM = targetRPM;
-        if(intakerunning){
-            pidfController.setF(0.00019);
-        }else{
-            pidfController.setF(0.00018);
-
-        }
-        // PID feedback
-        double pidPower = pidfController.calculate(currRPM, targetRPM);
-
-        double power = Range.clip(pidPower , 0, 1);
-
-        double currRPM2 = getRPM2();
-
-        double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
-
-        double power2 = Range.clip(pidPower2, 0, 1);
-        Shooter.setPower(power);
-        Shooter2.setPower(power2);
-
-
-    }
-    public void spinToRpm(double targetRPM) {
-        double currRPM = getRPM();
-        this.targetRPM = targetRPM;
-        // PID feedback
-        double pidPower = pidfController.calculate(currRPM, targetRPM);
-
-        double power = Range.clip(pidPower , 0, 1);
-
-        double currRPM2 = getRPM2();
-
-        double pidPower2 = pidfController.calculate(currRPM2, targetRPM);
-
-        double power2 = Range.clip(pidPower2, 0, 1);
-        Shooter.setPower(power);
-        Shooter2.setPower(power2);
-
-
+    public double getAverageRPM() {
+        return (getRPM() + getRPM2()) / 2.0;
     }
 
-    public double getTargetRpm(){
+    public double getTargetRpm() {
         return targetRPM;
     }
-    //OH MAN i sure do love getting my "    DITANCE"
-    public double getDitance(){
-        Pose pose = follower.pose();
-        Pose goal = null;
-        if (pose.y()>70){
-            goal = topGoal;
+
+    // ---------------- DISTANCE ----------------
+
+    public double getDitance() {
+        if (follower == null) {
+            return 0;
         }
-        else{
-            goal = bottomGoal;
+
+        Pose robotPose = follower.pose();
+
+        Pose goal;
+
+        if (redAlliance) {
+            goal = robotPose.y() > 70
+                    ? redTopGoal
+                    : redBottomGoal;
+        } else {
+            goal = robotPose.y() > 70
+                    ? blueTopGoal
+                    : blueBottomGoal;
         }
-        return  pose.distance(goal);
 
+        double dx = goal.x() - robotPose.x();
+        double dy = goal.y() - robotPose.y();
+
+        return Math.hypot(dx, dy);
+    }
+
+    // ---------------- RPM OFFSET ----------------
+
+    public void offincrease() {
+        rpmOffset += 25;
+    }
+
+    public void offdecrease() {
+        rpmOffset -= 25;
+    }
+
+    public void offreset() {
+        rpmOffset = 0;
+    }
+
+    // ---------------- SPIN METHODS ----------------
+
+    public void spinToRpm() {
+        spinToRpm(TARGET_RPM + rpmOffset);
+    }
+
+    public void spinToRpm(double rpm) {
+        targetRPM = rpm;
+        updateShooter();
     }
 
 
-    public void setPIDFConstants(double kp, double ki, double kd, double kf){
-        pidfController.setCoefficients(new PIDFCoefficients(kp,ki,kd,kf));
+
+    private void updateShooter() {
+        if (targetRPM <= 0) {
+            setPower(0);
+            return;
+        }
+
+        double averageRPM = getAverageRPM();
+
+        if (USE_BANG_BANG &&
+                averageRPM < targetRPM - BANG_BANG_THRESHOLD) {
+
+            setPower(1.0);
+            return;
+        }
+
+        // Normal kP + kF control.
+        double power = pidf.calculate(averageRPM, targetRPM);
+
+        setPower(power);
     }
 
-    public boolean atSpeed(double low, double high) {
-        double rpm = getRPM();
-        return rpm >= low && rpm <= high;
+    private void setPower(double power) {
+        power = Range.clip(power, 0, 1);
+
+        shooter1.setPower(power);
+        shooter2.setPower(power);
     }
+
+    // ---------------- RPM READY CHECK ----------------
+
+    public boolean isRPMGood() {
+        if (targetRPM <= 0) {
+            return false;
+        }
+
+        return isRPMGood(
+                targetRPM - RPM_TOLERANCE,
+                targetRPM + RPM_TOLERANCE
+        );
+    }
+
+    public boolean isRPMGood(double lowRPM, double highRPM) {
+        boolean motor1Ready =
+                getRPM() >= lowRPM && getRPM() <= highRPM;
+
+        boolean motor2Ready =
+                getRPM2() >= lowRPM && getRPM2() <= highRPM;
+
+        return motor1Ready && motor2Ready;
+    }
+
+    // ---------------- STOP ----------------
 
     public void stop() {
-        Shooter.setPower(0);
-        Shooter2.setPower(0);
+        targetRPM = 0;
+        setPower(0);
     }
-
-
-
-    public void setLinkage(double pos) {
-        linkage.setPosition(pos);
-    }
-
-
-    public void setPower(double p) {
-        Shooter.setPower(p);
-        Shooter2.setPower(p);
-    }
-
-    public String getTelemetry() {
-        double distance = getDitance();
-        return "Shooter1 power: " + Shooter.getPower() + " rpm: " + getRPM() + "\n"
-                + "Shooter2 power: " + Shooter2.getPower() + " rpm: " + getRPM2() + "\n"
-                + "Distance: " + distance + " LUT: " + lut.get(distance) + "\n"
-                + "Target RPM: " + this.targetRPM + "\n";
-    }
-
-
-
-
 }

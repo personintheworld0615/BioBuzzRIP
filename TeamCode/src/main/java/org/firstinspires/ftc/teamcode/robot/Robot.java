@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.robot;
 
 import static com.pedropathing.ivy.commands.Commands.conditional;
@@ -22,6 +21,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.Util.MyTelem;
 import org.firstinspires.ftc.teamcode.Util.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Drivetrain;
+import org.firstinspires.ftc.teamcode.robot.subsystem.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Turret;
@@ -34,11 +34,12 @@ public class Robot {
     public Intake intake;
     public Turret turret;
     public Drivetrain drivetrain;
+    public Flower flower;
     public Follower follower;
 
     // Blocker
     private Servo blocker;
-    public static double blockerShoot = 0.15;
+    public static double blockerShoot = 0.34;
 
     // Gamepads
     private Gamepad driver;
@@ -50,26 +51,29 @@ public class Robot {
 
     private Command turretCommand;
     private Command drive;
+    private Command flowerCommand;
 
     private Command prepshootingtime;
     private Command shoot;
     private Command shooterStuff;
-    // Add near blockerShoot at the top of Robot.java:
-    public static int SPINUP_TIMEOUT_MS = 2500;
 
+    // Safety timeout
+    public static int SPINUP_TIMEOUT_MS = 1500;
 
-    private boolean turretOff = false;
     private Pose posereset;
 
-    // Constructor
-    public Robot(HardwareMap hardwareMap, Follower follower,
-                 Gamepad gamepad1, Gamepad gamepad2, boolean red) {
+    public Robot(
+            HardwareMap hardwareMap,
+            Follower follower,
+            Gamepad gamepad1,
+            Gamepad gamepad2,
+            boolean red
+    ) {
 
         driver = gamepad1;
         operator = gamepad2;
         this.follower = follower;
 
-        // Initialize blocker
         blocker = hardwareMap.get(Servo.class, "blocker");
 
         if (PoseStorage.mypose != null) {
@@ -78,59 +82,80 @@ public class Robot {
             this.follower.setPose(new Pose(72, 72, 0));
         }
 
+
         if (red) {
             posereset = new Pose(6.06, 112.42, 0);
         } else {
-            posereset = new Pose(135.64, 29.2, Math.toRadians(180));
+            posereset = new Pose(
+                    135.64,
+                    29.2,
+                    Math.toRadians(180)
+            );
         }
 
         shooter = new Shooter(hardwareMap, follower, red);
         intake = new Intake(hardwareMap, driver, operator);
         turret = new Turret(follower, hardwareMap);
         drivetrain = new Drivetrain(hardwareMap, this.follower);
-
+        flower = new Flower(hardwareMap);
         initializeCommands();
     }
 
-    // Initialize all commands once
     private void initializeCommands() {
 
+        // Intake
         intakeCommand = parallel(
                 intake.intake(),
-                instant(()->blocker.setPosition(0.6))
+                instant(() -> blocker.setPosition(0.15))
         );
-
+        flowerCommand = loop(
+                sequential(
+                flower.up().until(() -> operator.aWasPressed()),
+                flower.down().until(() -> operator.aWasPressed())
+                )
+        );
         intakemore = intake.intakemore();
 
-        turretCommand = loop(sequential(
-                turret.defaultCommand().until(() -> operator.leftBumperWasPressed()),
-                turret.aimCommand().until(() -> operator.leftBumperWasPressed())
-        ));
-        turretCommand = loop(turretCommand);
+        // Turret
+        turretCommand = loop(
+                sequential(
+                        turret.defaultCommand().until(
+                                () -> operator.leftBumperWasPressed()
+                        ),
+
+                        turret.aimCommand().until(
+                                () -> operator.leftBumperWasPressed()
+                        )
+                )
+        );
 
         // Drivetrain
-        drive = loop(infinite(
-                () -> drivetrain.combinedDrive(driver)
-        ));
+        drive = loop(
+                infinite(() ->
+                        drivetrain.combinedDrive(driver)
+                )
+        );
 
+        // Shooter preparation
         prepshootingtime = Command.build()
                 .setStart(() -> {
                     blocker.setPosition(blockerShoot);
                 })
                 .setExecute(() -> {
                     intake.setPowers(0, 0);
-                    shooter.spinToRpm(false);
+                    shooter.spinToRpm();
                 })
                 .setPriority(50)
                 .requiring(intake, shooter);
 
+        // Actual shooting
         shoot = Command.build()
                 .setExecute(() -> {
                     intake.setPowers(1.0, 1.0);
-                    shooter.spinToRpm(true);
+                    shooter.spinToRpm();
                 })
-                .setDone(
-                        () -> operator.left_trigger <= 0.5
+                .setDone(() ->
+                        operator.left_trigger <= 0.5
                 )
                 .setEnd(endCondition -> {
                     intake.setPowers(0, 0);
@@ -139,18 +164,24 @@ public class Robot {
                 .setPriority(50)
                 .requiring(intake, shooter);
 
+        // Complete shooting sequence
         shooterStuff = deadline(
                 sequential(
+
+                        // Spin up, but don't wait forever.
                         race(
                                 prepshootingtime.until(() ->
-                                        shooter.isRPMGood() ||
-                                                operator.left_trigger <= 0.5
+                                        shooter.isRPMGood()
+                                                || operator.left_trigger <= 0.5
                                 ),
-                                waitMs(SPINUP_TIMEOUT_MS) // Safety timeout: never freeze if RPM hovers just outside the window
+
+                                waitMs(SPINUP_TIMEOUT_MS)
                         ),
 
+                        // Only shoot if RPM readiness was achieved.
                         conditional(
-                                () -> operator.left_trigger > 0.5,
+                                () -> operator.left_trigger > 0.5
+                                        && shooter.isRPMGood(),
 
                                 shoot.until(() ->
                                         operator.left_trigger <= 0.5
@@ -163,59 +194,59 @@ public class Robot {
                         )
                 )
         );
-
-//                turret.aimCommand()
-//                        .until(() -> operator.left_trigger <= 0.5)
-//                        .unless(() -> turretOff)
-
     }
 
-    // Handle gamepad inputs
+    // Main teleop loop
     public void MainLoop() {
-        if(!Scheduler.isScheduled(turretCommand)){
+        if (!Scheduler.isScheduled(flowerCommand)) {
+            Scheduler.schedule(flowerCommand);
+        }
+
+        if (!Scheduler.isScheduled(turretCommand)) {
             Scheduler.schedule(turretCommand);
         }
 
-        // Drivetrain
         if (!Scheduler.isScheduled(drive)) {
             Scheduler.schedule(drive);
         }
 
-        if (operator.right_trigger > 0.5 &&
-                !Scheduler.isScheduled(intakeCommand)) {
+
+        if (operator.right_trigger > 0.5
+                && !Scheduler.isScheduled(intakeCommand)) {
+
             Scheduler.schedule(intakeCommand);
         }
 
-        if (operator.rightBumperWasPressed()) {
+        if (operator.rightBumperWasPressed()) {//change this to reverse later
             Scheduler.schedule(intakemore);
         }
 
-//        if (operator.dpadLeftWasPressed()) {
-//            turretOff = !turretOff;
-//            Scheduler.schedule(turret.defaultCommand());
-//        }
-
+        // Shooter offset adjustment
         if (operator.dpadDownWasPressed()) {
             shooter.offdecrease();
         }
+
         if (operator.dpadLeftWasPressed()) {
             shooter.offreset();
-        }
-
-        if (driver.dpadUpWasPressed()) {
-            follower.setPose(posereset);
         }
 
         if (operator.dpadUpWasPressed()) {
             shooter.offincrease();
         }
 
-        if (operator.left_trigger > 0.5 &&
-                !shooterStuff.isScheduled()) {
+        // Reset drivetrain pose
+        if (driver.dpadUpWasPressed()) {
+            follower.setPose(posereset);
+        }
+
+        // Shooting
+        if (operator.left_trigger > 0.5
+                && !shooterStuff.isScheduled()) {
             shooterStuff.schedule();
         }
     }
 
+    // Autonomous shooting sequence
     public Command autonShootSequence(boolean stopFlywheelAfter) {
 
         Command prep = Command.build()
@@ -233,31 +264,63 @@ public class Robot {
                 })
                 .setEnd(endCondition -> {
                     intake.setPowers(0, 0);
-                    if (stopFlywheelAfter) shooter.stop();
+
+                    if (stopFlywheelAfter) {
+                        shooter.stop();
+                    }
                 })
                 .requiring(intake, shooter);
 
-        return sequential(
-                race(
-                        prep.until(() -> shooter.isRPMGood(3100, 3300)),
-                        waitMs(1500)
+        // Wait for stable RPM, or timeout.
+        Command waitForReady = race(
+                prep.until(() ->
+                        shooter.isRPMGood(3100, 3300)
                 ),
+
+                waitMs(1500)
+        );
+
+        // Shoot only if stable RPM was achieved.
+        Command shootIfReady = conditional(
+                () -> shooter.isRPMGood(3100, 3300),
+
                 race(
                         shoot,
                         waitMs(3000)
-                )
+                ),
+
+                instant(() -> {
+                    intake.setPowers(0, 0);
+
+                    if (stopFlywheelAfter) {
+                        shooter.stop();
+                    }
+                })
+        );
+
+        return sequential(
+                waitForReady,
+                shootIfReady
         );
     }
 
+    // Teleop update
     public void update() {
+
         follower.update();
+
         MainLoop();
+
         Scheduler.execute();
+
         MyTelem.update();
     }
 
+    // Autonomous update
     public void autoUpdate() {
+
         follower.update();
+
         Scheduler.execute();
     }
 }

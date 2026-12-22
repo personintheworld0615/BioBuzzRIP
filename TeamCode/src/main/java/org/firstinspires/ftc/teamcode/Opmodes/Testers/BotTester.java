@@ -104,7 +104,7 @@ public class BotTester extends LinearOpMode {
 
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         shooterMotor1.setDirection(DcMotorSimple.Direction.FORWARD);
-        shooterMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         telemetry = new MultipleTelemetry(
                 telemetry,

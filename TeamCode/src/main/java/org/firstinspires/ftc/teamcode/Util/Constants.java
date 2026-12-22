@@ -20,7 +20,7 @@ public class Constants {
     public static double kP = 0.002;
     public static double kI = 0.0;
     public static double kD = 0.0;
-    public static double kF = 0.00019;
+    public static double kF = 0.00018;
 
     //
 
