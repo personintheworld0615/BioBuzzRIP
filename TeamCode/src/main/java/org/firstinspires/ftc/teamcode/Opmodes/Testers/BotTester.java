@@ -121,12 +121,12 @@ public class BotTester extends LinearOpMode {
             if(INTAKE_DOUBLE!=0){
                 intakeMotor.setPower(INTAKE_DOUBLE);
                 transferMotor.setPower(INTAKE_DOUBLE);
-                shooter.spinToRpm(shooterRPM,true);
+                shooter.spinToRpm(shooterRPM);
 
             }else{
                 intakeMotor.setPower(INTAKE_POWER);
                 transferMotor.setPower(TRANSFER_POWER);
-                shooter.spinToRpm(shooterRPM,false);
+                shooter.spinToRpm(shooterRPM);
 
             }
 
