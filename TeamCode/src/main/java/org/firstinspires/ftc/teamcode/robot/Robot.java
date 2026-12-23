@@ -1,7 +1,6 @@
+
 package org.firstinspires.ftc.teamcode.robot;
 
-import static com.pedropathing.ivy.commands.Commands.conditional;
-import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.loop;
@@ -45,10 +44,13 @@ public class Robot {
     private Gamepad driver;
     private Gamepad operator;
 
-    // Commands
-    private Command intakeCommand;
-    private Command intakemore;
+    // Intake commands
+    private Command normalIntakeCommand;
+    private Command legIntakeCommand;
+    private Command extendedIntakeCommand;
+    private Command reverseIntakeCommand;
 
+    // Other commands
     private Command turretCommand;
     private Command drive;
     private Command flowerCommand;
@@ -56,6 +58,10 @@ public class Robot {
     private Command prepshootingtime;
     private Command shoot;
     private Command shooterStuff;
+
+    // false = Normal mode (X)
+    // true = Leg intake mode (B)
+    private boolean legIntakeMode = false;
 
     // Safety timeout
     public static int SPINUP_TIMEOUT_MS = 1500;
@@ -82,7 +88,6 @@ public class Robot {
             this.follower.setPose(new Pose(72, 72, 0));
         }
 
-
         if (red) {
             posereset = new Pose(6.06, 112.42, 0);
         } else {
@@ -98,25 +103,45 @@ public class Robot {
         turret = new Turret(follower, hardwareMap);
         drivetrain = new Drivetrain(hardwareMap, this.follower);
         flower = new Flower(hardwareMap);
+
         initializeCommands();
     }
 
     private void initializeCommands() {
 
-        // Intake
-        intakeCommand = parallel(
+        // =========================
+        // INTAKE
+        // =========================
+
+        normalIntakeCommand = parallel(
                 intake.intake(),
-                instant(() -> blocker.setPosition(0.15))
+                instant(() -> blocker.setPosition(0.1))
         );
+
+        legIntakeCommand = parallel(
+                intake.intakeleg(),
+                instant(() -> blocker.setPosition(0.1))
+        );
+
+        extendedIntakeCommand = intake.intakemore();
+
+        reverseIntakeCommand = intake.reverse().until(()->operator.rightBumperWasReleased());
+
+        // =========================
+        // FLOWER
+        // =========================
+
         flowerCommand = loop(
                 sequential(
-                flower.up().until(() -> operator.aWasPressed()),
-                flower.down().until(() -> operator.aWasPressed())
+                        flower.up().until(() -> operator.aWasPressed()),
+                        flower.down().until(() -> operator.aWasPressed())
                 )
         );
-        intakemore = intake.intakemore();
 
-        // Turret
+        // =========================
+        // TURRET
+        // =========================
+
         turretCommand = loop(
                 sequential(
                         turret.defaultCommand().until(
@@ -129,14 +154,20 @@ public class Robot {
                 )
         );
 
-        // Drivetrain
+        // =========================
+        // DRIVETRAIN
+        // =========================
+
         drive = loop(
                 infinite(() ->
                         drivetrain.combinedDrive(driver)
                 )
         );
 
-        // Shooter preparation
+        // =========================
+        // SHOOTER PREPARATION
+        // =========================
+
         prepshootingtime = Command.build()
                 .setStart(() -> {
                     blocker.setPosition(blockerShoot);
@@ -148,7 +179,10 @@ public class Robot {
                 .setPriority(50)
                 .requiring(intake, shooter);
 
-        // Actual shooting
+        // =========================
+        // SHOOTING
+        // =========================
+
         shoot = Command.build()
                 .setExecute(() -> {
                     intake.setPowers(1.0, 1.0);
@@ -164,11 +198,9 @@ public class Robot {
                 .setPriority(50)
                 .requiring(intake, shooter);
 
-        // Complete shooting sequence
         shooterStuff = deadline(
                 sequential(
 
-                        // Spin up, but don't wait forever.
                         race(
                                 prepshootingtime.until(() ->
                                         shooter.isRPMGood()
@@ -178,7 +210,6 @@ public class Robot {
                                 waitMs(SPINUP_TIMEOUT_MS)
                         ),
 
-                        // Only shoot if RPM readiness was achieved.
                         conditional(
                                 () -> operator.left_trigger > 0.5
                                         && shooter.isRPMGood(),
@@ -196,8 +227,58 @@ public class Robot {
         );
     }
 
-    // Main teleop loop
+    // =========================
+    // INTAKE SCHEDULING
+    // =========================
+
+    private boolean isIntakeScheduled() {
+        return Scheduler.isScheduled(normalIntakeCommand)
+                || Scheduler.isScheduled(legIntakeCommand)
+                || Scheduler.isScheduled(extendedIntakeCommand)
+                || Scheduler.isScheduled(reverseIntakeCommand);
+    }
+
+    private void handleIntake() {
+
+        // B = Leg intake mode
+        if (operator.bWasPressed()) {
+            legIntakeMode = true;
+        }
+
+        // X = Normal intake mode
+        if (operator.xWasPressed()) {
+            legIntakeMode = false;
+        }
+
+        // Right trigger = Mode-dependent intake
+        if (operator.right_trigger > 0.5
+                && !operator.right_bumper
+                && !isIntakeScheduled()) {
+
+            if (legIntakeMode) {
+                Scheduler.schedule(legIntakeCommand);
+            } else {
+                Scheduler.schedule(normalIntakeCommand);
+            }
+        }
+
+        // Right bumper = Mode-dependent secondary intake
+        if (operator.rightBumperWasPressed()) {
+
+            if (legIntakeMode) {
+                Scheduler.schedule(extendedIntakeCommand);
+            } else {
+                Scheduler.schedule(reverseIntakeCommand);
+            }
+        }
+    }
+
+    // =========================
+    // MAIN TELEOP LOOP
+    // =========================
+
     public void MainLoop() {
+
         if (!Scheduler.isScheduled(flowerCommand)) {
             Scheduler.schedule(flowerCommand);
         }
@@ -210,16 +291,7 @@ public class Robot {
             Scheduler.schedule(drive);
         }
 
-
-        if (operator.right_trigger > 0.5
-                && !Scheduler.isScheduled(intakeCommand)) {
-
-            Scheduler.schedule(intakeCommand);
-        }
-
-        if (operator.rightBumperWasPressed()) {//change this to reverse later
-            Scheduler.schedule(intakemore);
-        }
+        handleIntake();
 
         // Shooter offset adjustment
         if (operator.dpadDownWasPressed()) {
@@ -246,7 +318,10 @@ public class Robot {
         }
     }
 
-    // Autonomous shooting sequence
+    // =========================
+    // AUTONOMOUS SHOOTING
+    // =========================
+
     public Command autonShootSequence(boolean stopFlywheelAfter) {
 
         Command prep = Command.build()
@@ -304,7 +379,10 @@ public class Robot {
         );
     }
 
-    // Teleop update
+    // =========================
+    // TELEOP UPDATE
+    // =========================
+
     public void update() {
 
         follower.update();
@@ -316,7 +394,10 @@ public class Robot {
         MyTelem.update();
     }
 
-    // Autonomous update
+    // =========================
+    // AUTONOMOUS UPDATE
+    // =========================
+
     public void autoUpdate() {
 
         follower.update();

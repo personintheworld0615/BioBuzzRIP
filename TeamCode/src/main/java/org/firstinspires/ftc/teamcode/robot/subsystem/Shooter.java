@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.robot.subsystem;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -8,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Util.Constants;
@@ -16,13 +16,18 @@ import org.firstinspires.ftc.teamcode.Util.PIDFController;
 @Config
 public class Shooter {
 
-    // Dashboard tuning
-    public static double TARGET_RPM = 3200;
+    // ---------------- DASHBOARD TUNING ----------------
+
+    public static double TARGET_RPM = 3100;
 
     public static boolean USE_BANG_BANG = true;
     public static double BANG_BANG_THRESHOLD = 200;
 
     public static double RPM_TOLERANCE = 75;
+
+    // Voltage compensation
+    public static boolean USE_VOLTAGE_COMP = true;
+    public static double NOMINAL_VOLTAGE = 12.0;
 
     private final DcMotorEx shooter1;
     private final DcMotorEx shooter2;
@@ -31,6 +36,8 @@ public class Shooter {
     private final boolean redAlliance;
 
     private final PIDFController pidf;
+
+    private final VoltageSensor voltageSensor;
 
     private double targetRPM = 0;
     private double rpmOffset = 0;
@@ -63,6 +70,16 @@ public class Shooter {
 
         shooter1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooter2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        // Voltage sensor
+        VoltageSensor sensor = null;
+
+        for (VoltageSensor voltage : hardwareMap.voltageSensor) {
+            sensor = voltage;
+            break;
+        }
+
+        voltageSensor = sensor;
 
         pidf = new PIDFController(Constants.kP, Constants.kF);
     }
@@ -137,9 +154,31 @@ public class Shooter {
         updateShooter();
     }
 
+    // ---------------- VOLTAGE COMPENSATION ----------------
 
+    private double getVoltageScale() {
+
+        if (!USE_VOLTAGE_COMP || voltageSensor == null) {
+            return 1.0;
+        }
+
+        double voltage = voltageSensor.getVoltage();
+
+        if (voltage <= 0) {
+            return 1.0;
+        }
+
+        return Range.clip(
+                NOMINAL_VOLTAGE / voltage,
+                0.80,
+                1.30
+        );
+    }
+
+    // ---------------- SHOOTER CONTROL ----------------
 
     private void updateShooter() {
+
         if (targetRPM <= 0) {
             setPower(0);
             return;
@@ -147,6 +186,7 @@ public class Shooter {
 
         double averageRPM = getAverageRPM();
 
+        // Bang-bang control during spin-up
         if (USE_BANG_BANG &&
                 averageRPM < targetRPM - BANG_BANG_THRESHOLD) {
 
@@ -154,8 +194,14 @@ public class Shooter {
             return;
         }
 
-        // Normal kP + kF control.
-        double power = pidf.calculate(averageRPM, targetRPM);
+        // Voltage compensation applies to feedforward
+        double voltageScale = getVoltageScale();
+
+        double power = pidf.calculate(
+                averageRPM,
+                targetRPM,
+                voltageScale
+        );
 
         setPower(power);
     }
@@ -181,6 +227,7 @@ public class Shooter {
     }
 
     public boolean isRPMGood(double lowRPM, double highRPM) {
+
         boolean motor1Ready =
                 getRPM() >= lowRPM && getRPM() <= highRPM;
 
