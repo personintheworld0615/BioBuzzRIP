@@ -22,7 +22,7 @@ public class Turret {
     Pose bottomGoal;
 
     public static double SERVO_CENTER = 0.5;
-    public static double SERVO_RANGE_DEG = 350;
+    public static double SERVO_RANGE_DEG = 330;
     public static boolean SERVO_REVERSED = false;
     public static double AIM_TOLERANCE_DEG = 0.01;
 

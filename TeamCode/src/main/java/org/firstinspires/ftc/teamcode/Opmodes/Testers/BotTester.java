@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
-
+//35000 at like red mark back 3200 good tjp
 @Config
 @TeleOp(name = "Bot Tester", group = "Testers")
 public class BotTester extends LinearOpMode {
