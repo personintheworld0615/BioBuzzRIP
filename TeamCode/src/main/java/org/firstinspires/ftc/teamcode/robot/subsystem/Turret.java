@@ -134,7 +134,7 @@ public class Turret {
             requiredAngle += 360;
         }
 
-        double error = requiredAngle - currentPose.heading();
+        double error = requiredAngle - radtoDegrees(currentPose.heading());
 
         while (error > 180) error -= 360;
         while (error < -180) error += 360;
