@@ -80,7 +80,7 @@ public class Shooter {
         }
 
         voltageSensor = sensor;
-
+//46
         pidf = new PIDFController(Constants.kP, Constants.kF);
     }
 
@@ -113,14 +113,10 @@ public class Shooter {
 
         Pose goal;
 
-        if (redAlliance) {
+        if (true) {
             goal = robotPose.y() > 70
                     ? redTopGoal
                     : redBottomGoal;
-        } else {
-            goal = robotPose.y() > 70
-                    ? blueTopGoal
-                    : blueBottomGoal;
         }
 
         double dx = goal.x() - robotPose.x();
