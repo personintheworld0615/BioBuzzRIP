@@ -38,7 +38,7 @@ public class Robot {
 
     // Blocker
     private Servo blocker;
-    public static double blockerShoot = 0.34;
+    public static double blockerShoot = 0.3;
 
     // Gamepads
     private Gamepad driver;
@@ -115,12 +115,13 @@ public class Robot {
 
         normalIntakeCommand = parallel(
                 intake.intake(),
-                instant(() -> blocker.setPosition(0.1))
+                instant(() -> blocker.setPosition(0.12))
+                // blocker close position hopefully
         );
 
         legIntakeCommand = parallel(
                 intake.intakeleg(),
-                instant(() -> blocker.setPosition(0.1))
+                instant(() -> blocker.setPosition(0.12))
         );
 
         extendedIntakeCommand = intake.intakemore();
@@ -326,7 +327,7 @@ public class Robot {
 
         Command prep = Command.build()
                 .setExecute(() -> {
-                    blocker.setPosition(0.15);
+                    blocker.setPosition(0.12);
                     intake.setPowers(0, 0);
                     shooter.spinToRpm(3200);
                 })
