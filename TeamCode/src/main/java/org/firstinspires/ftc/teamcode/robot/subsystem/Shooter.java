@@ -125,6 +125,15 @@ public class Shooter {
         return Math.hypot(dx, dy);
     }
 
+    public Pose getPose(){
+        if (follower == null) {
+            return new Pose(0,0,0);
+        }
+
+        Pose robotPose = follower.pose();
+        return robotPose;
+    }
+
     // ---------------- RPM OFFSET ----------------
 
     public void offincrease() {

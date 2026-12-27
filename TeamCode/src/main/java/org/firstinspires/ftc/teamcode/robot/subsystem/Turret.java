@@ -48,6 +48,11 @@ public class Turret {
 
     }
 
+
+    public double getTurretAutoAlignError(){
+        return errorToServo(getError());
+    }
+
     private double errorToServo(double error) {
         // this part is the only thing im not confident on
         double direction = SERVO_REVERSED ? -1 : 1;
@@ -96,7 +101,6 @@ public class Turret {
 
     private double getAngleRequired() {
         Pose currentPose = follower.pose();
-
         // Midline is y = 70.
         // Above midline -> top goal.
         // Below midline -> bottom goal.

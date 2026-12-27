@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
@@ -31,6 +32,9 @@ public class RegressionTester extends LinearOpMode {
     // 0.12 = closed (intake), 0.34 = open (shoot)
     public static double BLOCKER_POSITION = 0.12;
 
+    // Added to the auto-tracked turret position (servo units, 0-1)
+    public static double TURRET_OFFSET = 0.0;
+
     // =========================
     // MOTORS
     // =========================
@@ -45,6 +49,8 @@ public class RegressionTester extends LinearOpMode {
     // =========================
 
     private Servo blocker;
+    private Servo turretServo1;
+    private Servo turretServo2;
 
     private Shooter shooter;
     private Turret turret;
@@ -57,12 +63,14 @@ public class RegressionTester extends LinearOpMode {
         // HARDWARE MAPPING
         // =========================
 
-        intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+        intakeMotor = hardwareMap.get(DcMotor.class,    "intakeMotor");
         transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
         shooterMotor1 = hardwareMap.get(DcMotor.class, "Shooter1");
         shooterMotor2 = hardwareMap.get(DcMotor.class, "Shooter2");
 
         blocker = hardwareMap.get(Servo.class, "blocker");
+        turretServo1 = hardwareMap.get(Servo.class, "turret1");
+        turretServo2 = hardwareMap.get(Servo.class, "turret2");
 
         // =========================
         // BRAKE BEHAVIOR
@@ -108,7 +116,10 @@ public class RegressionTester extends LinearOpMode {
             shooter.spinToRpm(shooterRPM);
 
             // Turret auto tracking
-            turret.targetToGoal();
+            double terror = turret.getTurretAutoAlignError();
+            double turretPosition = Range.clip(terror + TURRET_OFFSET, 0, 1);
+            turretServo1.setPosition(turretPosition);
+            turretServo2.setPosition(turretPosition);
 
             // Blocker Servo
             blocker.setPosition(BLOCKER_POSITION);
@@ -121,6 +132,7 @@ public class RegressionTester extends LinearOpMode {
             telemetry.addData("Transfer Power", TRANSFER_POWER);
             telemetry.addData("Target RPM", shooter.getTargetRpm());
             telemetry.addData("Avg RPM", shooter.getAverageRPM());
+            telemetry.addData("Robot Pose", shooter.getPose());
             telemetry.addData("RPM Error", shooter.getTargetRpm() - shooter.getAverageRPM());
             telemetry.addData("Shooter 1 rpm", shooter.getRPM());
             telemetry.addData("Shooter 2 rpm", shooter.getRPM2());
@@ -130,6 +142,8 @@ public class RegressionTester extends LinearOpMode {
             telemetry.addData("acc blocker posi", blocker.getPosition());
             telemetry.addData("Robot Distance", shooter.getDitance());
             telemetry.addLine(turret.getTelemetry());
+            telemetry.addData("Turret Offset", TURRET_OFFSET);
+//            telemetry.addData("Turret pos w/ offset", turretPosition);
 
             telemetry.update();
         }
