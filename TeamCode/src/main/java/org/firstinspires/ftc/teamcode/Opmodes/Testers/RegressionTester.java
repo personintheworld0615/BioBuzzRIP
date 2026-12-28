@@ -139,11 +139,10 @@ public class RegressionTester extends LinearOpMode {
             telemetry.addData("Shooter 1 power", shooterMotor1.getPower());
             telemetry.addData("Shooter 2 power", shooterMotor2.getPower());
             telemetry.addData("Blocker", BLOCKER_POSITION);
-            telemetry.addData("acc blocker posi", blocker.getPosition());
             telemetry.addData("Robot Distance", shooter.getDitance());
             telemetry.addLine(turret.getTelemetry());
-            telemetry.addData("Turret Offset", TURRET_OFFSET);
-//            telemetry.addData("Turret pos w/ offset", turretPosition);
+            telemetry.addData("Turret pos w/ offset", turretPosition);
+            telemetry.addData("calculated Turret Error", terror);
 
             telemetry.update();
         }

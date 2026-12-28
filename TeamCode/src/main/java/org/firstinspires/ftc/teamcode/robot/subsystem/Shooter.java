@@ -9,22 +9,23 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
-
+import com.seattlesolvers.solverslib.util.InterpLUT;
 import org.firstinspires.ftc.teamcode.Util.Constants;
 import org.firstinspires.ftc.teamcode.Util.PIDFController;
 
 @Config
 public class Shooter {
 
+
+
     // ---------------- DASHBOARD TUNING ----------------
 
-    public static double TARGET_RPM = 3100;
 
     public static boolean USE_BANG_BANG = true;
     public static double BANG_BANG_THRESHOLD = 200;
 
     public static double RPM_TOLERANCE = 75;
-
+    private final InterpLUT lut = new InterpLUT();
     // Voltage compensation
     public static boolean USE_VOLTAGE_COMP = true;
     public static double NOMINAL_VOLTAGE = 12.0;
@@ -55,6 +56,19 @@ public class Shooter {
     ) {
         this.follower = follower;
         this.redAlliance = redAlliance;
+
+        // Distance to goal (in) -> RPM
+        lut.add(0,0);
+        lut.add(37,3025);
+        lut.add(39,3025);
+        lut.add(47,3100);
+        lut.add(53,3175);
+        lut.add(59.5,3250);
+        lut.add(69, 3350);
+        lut.add(72,3385);
+        lut.add(75, 3400);
+        lut.add(1000000000, 5000);
+        lut.createLUT();
 
         shooter1 = hardwareMap.get(DcMotorEx.class, "Shooter1");
         shooter2 = hardwareMap.get(DcMotorEx.class, "Shooter2");
@@ -150,12 +164,18 @@ public class Shooter {
 
     // ---------------- SPIN METHODS ----------------
 
-    public void spinToRpm() {
-        spinToRpm(TARGET_RPM + rpmOffset);
+    public void consantSpinToRpm() {
+        //defualt
+        spinToRpm(3100 + rpmOffset);
     }
 
     public void spinToRpm(double rpm) {
-        targetRPM = rpm;
+        targetRPM = rpm+rpmOffset;
+        updateShooter();
+    }
+
+    public void spinToRpm(){
+        targetRPM = lut.get(getDitance()) + rpmOffset;
         updateShooter();
     }
 
