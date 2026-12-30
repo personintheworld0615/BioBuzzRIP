@@ -12,12 +12,14 @@ public class Flower {
     private Servo flower1;
     private Servo flower2;
 
-    public static double LOWER_POSITION = 0.75;
-    public static double RAISE_POSITION = 0.99;
+    public static double LOWER_POSITION = 0.72;
+    public static double RAISE_POSITION = 1;
 
     public Flower(HardwareMap hardwareMap) {
         flower1 = hardwareMap.get(Servo.class, "flower1");
         flower2 = hardwareMap.get(Servo.class, "flower2");
+
+        flower1.setDirection(Servo.Direction.REVERSE);
     }
 
     public Command down() {

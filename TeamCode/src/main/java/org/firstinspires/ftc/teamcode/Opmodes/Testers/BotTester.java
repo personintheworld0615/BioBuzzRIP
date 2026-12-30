@@ -113,6 +113,7 @@ public class BotTester extends LinearOpMode {
         telemetry.addLine("Bot Tester Initialized");
         telemetry.addLine("Waiting for start...");
         telemetry.update();
+        flower1.setDirection(Servo.Direction.REVERSE);
 
         waitForStart();
 
@@ -146,7 +147,7 @@ public class BotTester extends LinearOpMode {
 
             // Flower Servos
             flower1.setPosition(FLOWER_SERVO_POWER);
-            flower2.setPosition(FLOWER_SERVO_POWER);
+            flower2.setPosition(FLOWER2_SERVO_POWER);
 
             // Blocker Servo
 //            blocker.setPosition(BLOCKER_POSITION);
