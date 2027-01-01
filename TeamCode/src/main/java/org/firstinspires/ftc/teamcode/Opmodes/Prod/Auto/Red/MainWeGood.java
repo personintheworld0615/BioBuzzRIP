@@ -201,6 +201,7 @@ public class MainWeGood extends LinearOpMode {
             PoseStorage.mypose = follower.pose();
 
             follower.update();
+            robot.pinpointGuard.update();
             Scheduler.execute();
         }
     }

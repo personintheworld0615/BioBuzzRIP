@@ -161,6 +161,7 @@ public class BotTester extends LinearOpMode {
             telemetry.addData("Shooter 1 rpm", shooter.getRPM());
             telemetry.addData("Shooter 1 power", shooterMotor1.getPower());
             telemetry.addData("Shooter 2 power", shooterMotor2.getPower());
+            telemetry.addData("Shooter 2 rpm", shooter.getRPM2());
             telemetry.addData("Blocker",BLOCKER_POSITION);
             telemetry.addData("acc blocker posi",blocker.getPosition());
 

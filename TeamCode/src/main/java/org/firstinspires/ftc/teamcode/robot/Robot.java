@@ -19,6 +19,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.Util.MyTelem;
 import org.firstinspires.ftc.teamcode.Util.PoseStorage;
+import org.firstinspires.ftc.teamcode.pedro.PinpointGuard;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
@@ -35,6 +36,7 @@ public class Robot {
     public Drivetrain drivetrain;
     public Flower flower;
     public Follower follower;
+    public PinpointGuard pinpointGuard;
 
     // Blocker
     private Servo blocker;
@@ -103,6 +105,7 @@ public class Robot {
         turret = new Turret(follower, hardwareMap);
         drivetrain = new Drivetrain(hardwareMap, this.follower);
         flower = new Flower(hardwareMap);
+        pinpointGuard = new PinpointGuard(hardwareMap, this.follower);
 
         initializeCommands();
     }
@@ -241,10 +244,10 @@ public class Robot {
 
     private void handleIntake() {
 
-        // B = Leg intake mode
-        if (operator.bWasPressed()) {
-            legIntakeMode = true;
-        }
+//        // B = Leg intake mode
+//        if (operator.bWasPressed()) {
+//            legIntakeMode = true;
+//        }
 
         // X = Normal intake mode
         if (operator.xWasPressed()) {
@@ -305,6 +308,15 @@ public class Robot {
 
         if (operator.dpadUpWasPressed()) {
             shooter.offincrease();
+        }
+
+        // Turret adjustment
+        if (operator.xWasPressed()) {
+            turret.adjustDecrease();
+        }
+
+        if (operator.bWasPressed()) {
+            turret.adjustIncrease();
         }
 
         // Reset drivetrain pose
@@ -387,6 +399,7 @@ public class Robot {
     public void update() {
 
         follower.update();
+        pinpointGuard.update();
 
         MainLoop();
 
@@ -402,6 +415,7 @@ public class Robot {
     public void autoUpdate() {
 
         follower.update();
+        pinpointGuard.update();
 
         Scheduler.execute();
     }

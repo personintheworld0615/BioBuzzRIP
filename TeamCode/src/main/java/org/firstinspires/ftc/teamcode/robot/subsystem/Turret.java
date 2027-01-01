@@ -25,6 +25,10 @@ public class Turret {
     public static double SERVO_RANGE_DEG = 330;
     public static boolean SERVO_REVERSED = false;
     public static double AIM_TOLERANCE_DEG = 0.01;
+    public static double ADJUST_STEP = 0.02;
+
+    // Driver trim added to every turret position (servo units)
+    private double adjustment = 0;
 
     InterpLUT lut;
     // YO YOU GOTTA PASS IN HARDWAREMAP
@@ -57,7 +61,7 @@ public class Turret {
         // this part is the only thing im not confident on
         double direction = SERVO_REVERSED ? -1 : 1;
         double ticks = Range.clip(
-                SERVO_CENTER + direction * error / SERVO_RANGE_DEG,
+                SERVO_CENTER + direction * error / SERVO_RANGE_DEG + adjustment,
                 0,
                 1
         );
@@ -77,7 +81,8 @@ public class Turret {
         double error = getError();
         return "Turret pos: " + servo.getPosition() + "\n"
                 + "Turret target: " + errorToServo(error) + "\n"
-                + "Turret error: " + error;
+                + "Turret error: " + error + "\n"
+                + "Turret adjust: " + adjustment;
     }
 
     private double getError() {
@@ -159,10 +164,19 @@ public class Turret {
     public Command defaultCommand() {
         return Command.build()
                 .setExecute(() -> {
-                    servo.setPosition(SERVO_CENTER);
-                    servo1.setPosition(SERVO_CENTER);
+                    double position = Range.clip(SERVO_CENTER + adjustment, 0, 1);
+                    servo.setPosition(position);
+                    servo1.setPosition(position);
                 })
                 .requiring(servo);
+    }
+
+    public void adjustIncrease() {
+        adjustment += ADJUST_STEP;
+    }
+
+    public void adjustDecrease() {
+        adjustment -= ADJUST_STEP;
     }
 
     private double radtoDegrees(double radians) {

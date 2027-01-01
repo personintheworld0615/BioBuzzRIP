@@ -73,6 +73,7 @@ public class MainBadAuto extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested()) {
             Scheduler.execute();
             follower.update();
+            robot.pinpointGuard.update();
             PoseStorage.mypose = follower.pose();
         }
     }

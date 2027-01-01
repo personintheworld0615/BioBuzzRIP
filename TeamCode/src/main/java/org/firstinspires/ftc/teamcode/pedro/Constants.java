@@ -18,11 +18,20 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static Follower create(HardwareMap h) {
-        return new Follower(
+        Follower follower = new Follower(
                 new PinpointLocalizer(h, localizerConfig),
                 new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
+
+        // The SDK default (LOCAL_TEST) throws out any position jump over 5000 mm (~197 in) and
+        // keeps the old value forever, so a far setPose never sticks. CRC needs firmware v3+.
+        GoBildaPinpointDriver pinpoint = h.get(GoBildaPinpointDriver.class, localizerConfig.name.get());
+        if (pinpoint.getDeviceVersion() >= 3) {
+            pinpoint.setErrorDetectionType(GoBildaPinpointDriver.ErrorDetectionType.CRC);
+        }
+
+        return follower;
     }
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("fl");
