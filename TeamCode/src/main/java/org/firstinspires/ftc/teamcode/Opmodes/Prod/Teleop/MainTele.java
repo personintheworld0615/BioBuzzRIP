@@ -42,7 +42,7 @@ public class MainTele extends LinearOpMode {
             MyTelem.addData("Pinpoint status", pinpoint.getDeviceStatus());
             MyTelem.addData("Pinpoint firmware", pinpoint.getDeviceVersion());
             MyTelem.addData("Pinpoint Y encoder", pinpoint.getEncoderY());
-            MyTelem.addData("Pinpoint recoveries", robot.pinpointGuard.getRecoveries());
+            // MyTelem.addData("Pinpoint recoveries", robot.pinpointGuard.getRecoveries());
 
             MyTelem.addData("Target RPM", robot.shooter.getTargetRpm());
             MyTelem.addData("RPM 1", robot.shooter.getRPM());
