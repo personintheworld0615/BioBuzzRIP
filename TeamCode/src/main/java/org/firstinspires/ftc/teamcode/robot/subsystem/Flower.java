@@ -12,8 +12,8 @@ public class Flower {
     private Servo flower1;
     private Servo flower2;
 
-    public static double LOWER_POSITION = 0.72;
-    public static double RAISE_POSITION = 1;
+    public static double LOWER_POSITION = 0.7;
+    public static double RAISE_POSITION = 0.6;
 
     public Flower(HardwareMap hardwareMap) {
         flower1 = hardwareMap.get(Servo.class, "flower1");

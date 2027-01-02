@@ -46,8 +46,6 @@ public class Shooter {
     private final Pose redTopGoal = new Pose(58, 86);
     private final Pose redBottomGoal = new Pose(58, 55);
 
-    private final Pose blueTopGoal = new Pose(82, 86);
-    private final Pose blueBottomGoal = new Pose(82, 55);
 
     public Shooter(
             HardwareMap hardwareMap,
@@ -58,7 +56,7 @@ public class Shooter {
         this.redAlliance = redAlliance;
 
         // Distance to goal (in) -> RPM
-        lut.add(0,0);
+        lut.add(0,3025);
         lut.add(37,3025);
         lut.add(39,3025);
         lut.add(47,3100);
@@ -67,7 +65,7 @@ public class Shooter {
         lut.add(69, 3350);
         lut.add(72,3385);
         lut.add(75, 3400);
-        lut.add(1000000000, 5000);
+        lut.add(1000000000, 3450);
         lut.createLUT();
 
         shooter1 = hardwareMap.get(DcMotorEx.class, "Shooter1");
